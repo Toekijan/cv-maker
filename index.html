@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Maker</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mute:#667085;--line:#dfe3ec;--brand:#2f5bea;--brand-d:#2347c0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header.app{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:12px}
+header.app h1{font-size:18px;margin:0}
+header.app span{color:var(--mute);font-size:14px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+.steps{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.steps div{flex:1;min-width:70px;font-size:12px;text-align:center;padding:8px 4px;border-radius:8px;background:#e8ecf5;color:var(--mute)}
+.steps div.on{background:var(--brand);color:#fff;font-weight:600}
+.steps div.done{background:#cfdafc;color:var(--brand-d);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h2{margin:0 0 4px;font-size:22px}
+.card p.lead{margin:0 0 20px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid #b9c8fb;border-color:var(--brand)}
+textarea{min-height:90px;resize:vertical}
+.item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:#fafbfd;position:relative}
+.item .rm{position:absolute;top:10px;right:10px;background:none;border:0;color:#b42318;cursor:pointer;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px}
+.check input{width:auto}
+.nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+button.btn{padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.btn.primary:hover{background:var(--brand-d)}
+button.add{background:none;border:1.5px dashed var(--brand);color:var(--brand);padding:10px;border-radius:10px;width:100%;font:inherit;font-weight:600;cursor:pointer}
+.hint{background:#eef3ff;border-radius:10px;padding:10px 14px;font-size:13px;color:#33457a;margin-bottom:16px}
+.err{color:#b42318;font-size:13px;margin-top:10px;min-height:18px}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tpl{border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:center}
+.tpl:hover{border-color:#9db3f6}
+.tpl.sel{border-color:var(--brand);box-shadow:0 0 0 3px #d5defc}
+.tpl .thumb{height:300px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--line);border-radius:6px}
+.tpl .thumb .cv{transform:scale(.27);transform-origin:top left;position:absolute;top:0;left:0}
+.tpl b{display:block;margin-top:10px}.tpl span{font-size:12px;color:var(--mute)}
+.result-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.paper{overflow:auto;background:#cfd5e3;padding:16px;border-radius:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.tpls{grid-template-columns:1fr}.tpl .thumb{height:240px}}
+
+/* ===== CV (A4) ===== */
+.cv{width:210mm;min-height:297mm;background:#fff;color:#222;font-size:10.5pt;line-height:1.45;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.cv h1,.cv h2,.cv h3,.cv p,.cv ul{margin:0}
+.cv ul{padding-left:18px}
+.cv .row{margin-bottom:10px;break-inside:avoid}
+.cv .muted{color:#666;font-size:.92em}
+.cv img.photo{object-fit:cover;display:block}
+/* 1 Klassiek */
+.t1{padding:18mm 20mm;font-family:Georgia,"Times New Roman",serif}
+.t1 .head{text-align:center;border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:14px}
+.t1 .head h1{font-size:26pt;letter-spacing:1px}
+.t1 .head .role{font-style:italic;font-size:12pt;color:#444;margin-top:2px}
+.t1 .head .contact{margin-top:6px;font-size:9.5pt;color:#444}
+.t1 .head img.photo{width:30mm;height:38mm;margin:0 auto 8px}
+.t1 h2{font-size:11.5pt;text-transform:uppercase;letter-spacing:2px;border-bottom:1px solid #999;margin:16px 0 8px;padding-bottom:2px}
+.t1 .line{display:flex;justify-content:space-between;gap:10px;font-weight:bold}
+.t1 .line span:last-child{font-weight:normal;font-style:italic;white-space:nowrap}
+/* 2 Modern met zijbalk */
+.t2{display:grid;grid-template-columns:68mm 1fr;font-family:"Segoe UI",Arial,sans-serif}
+.t2 aside{background:#1f3a5f;color:#fff;padding:16mm 8mm}
+.t2 aside img.photo{width:40mm;height:40mm;border-radius:50%;margin:0 auto 12px;border:3px solid #fff}
+.t2 aside h2{font-size:10pt;text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 6px;color:#9fc2ee;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:3px}
+.t2 aside p,.t2 aside li{font-size:9.5pt;word-break:break-word}
+.t2 aside .muted{color:#c4d4ea}
+.t2 section{padding:16mm 12mm}
+.t2 .name{font-size:27pt;font-weight:700;color:#1f3a5f;line-height:1.1}
+.t2 .role{font-size:13pt;color:#4a6fa5;margin:4px 0 12px}
+.t2 section h2{font-size:12pt;text-transform:uppercase;letter-spacing:1.5px;color:#1f3a5f;margin:16px 0 8px;border-bottom:2px solid #4a6fa5;padding-bottom:3px}
+.t2 h3{font-size:11pt}
+/* 3 Minimalistisch / tijdlijn */
+.t3{padding:18mm 20mm;font-family:"Helvetica Neue",Arial,sans-serif}
+.t3 .top{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.t3 .top img.photo{width:28mm;height:28mm;border-radius:8px}
+.t3 h1{font-size:30pt;font-weight:300;letter-spacing:-.5px}
+.t3 h1 b{font-weight:700;color:#0f8b6d}
+.t3 .role{color:#0f8b6d;font-size:12pt;margin-top:2px}
+.t3 .contact{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:9.5pt;color:#555;margin:10px 0 4px;padding-bottom:10px;border-bottom:1px solid #ddd}
+.t3 .blk{display:grid;grid-template-columns:34mm 1fr;gap:10px;margin-top:14px}
+.t3 .blk>h2{font-size:9.5pt;text-transform:uppercase;letter-spacing:2px;color:#0f8b6d}
+.t3 .tl{border-left:2px solid #cfeee6;padding-left:12px}
+.t3 .tl .row{position:relative}
+.t3 .tl .row:before{content:"";position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%;background:#0f8b6d}
+.t3 .when{font-size:9pt;color:#0f8b6d;font-weight:600}
+.t3 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.t3 .chips span{background:#e6f6f1;color:#0b6b54;padding:2px 10px;border-radius:99px;font-size:9.5pt}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.app,.steps,.result-bar,.nav,.hint,.no-print{display:none!important}
+  main{max-width:none;padding:0}.card{border:0;padding:0}
+  .paper{background:none;padding:0;overflow:visible}
+  .cv{box-shadow:none}
+  .t2 aside{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .t3 .chips span,.t3 .tl .row:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span></header>
+<main>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="stage"></div>
+</main>
+
+<script>
+const STEPS=["Personalia","Profiel","Werkervaring","Opleidingen","Vaardigheden","Overig","Opmaak","Jouw cv"];
+const empty=()=>({
+  p:{voornaam:"",achternaam:"",functie:"",email:"",tel:"",adres:"",postcode:"",plaats:"",geboorte:"",linkedin:"",foto:""},
+  profiel:"",
+  jobs:[],edu:[],skills:"",talen:[],
+  extra:{rijbewijs:"",hobbys:"",referenties:"",cursussen:""},
+  tpl:1
+});
+let S=load(), step=0;
+function load(){try{const d=JSON.parse(localStorage.getItem("cvdata"));if(d){return Object.assign(empty(),d)}}catch(e){}return empty()}
+function save(){try{localStorage.setItem("cvdata",JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- datum helpers ---------- */
+const MND=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+function fmt(m){if(!m)return"";const[y,mo]=m.split("-");return mo?`${MND[+mo-1]} ${y}`:y}
+function period(a,b,nu){const s=fmt(a),e=nu?"heden":fmt(b);return [s,e].filter(Boolean).join(" – ")}
+
+/* ---------- formulier ---------- */
+const inp=(label,path,opt={})=>`<div class="${opt.full?"full":""}"><label>${label}${opt.hint?` <small>${opt.hint}</small>`:""}</label><input data-path="${path}" type="${opt.type||"text"}" value="${esc(get(path))}" placeholder="${opt.ph||""}"></div>`;
+const area=(label,path,opt={})=>`<div class="full"><label>${label}${opt.hint?` <small>${opt.hint}</small>`:""}</label><textarea data-path="${path}" placeholder="${opt.ph||""}">${esc(get(path))}</textarea></div>`;
+function get(path){return path.split(".").reduce((o,k)=>o?.[k],S)??""}
+function set(path,v){const k=path.split(".");const l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v}
+
+function listInp(list,i,key,label,opt={}){return `<div class="${opt.full?"full":""}"><label>${label}${opt.hint?` <small>${opt.hint}</small>`:""}</label><input data-list="${list}" data-i="${i}" data-k="${key}" type="${opt.type||"text"}" value="${esc(S[list][i][key])}" placeholder="${opt.ph||""}"></div>`}
+function listArea(list,i,key,label,opt={}){return `<div class="full"><label>${label}${opt.hint?` <small>${opt.hint}</small>`:""}</label><textarea data-list="${list}" data-i="${i}" data-k="${key}" placeholder="${opt.ph||""}">${esc(S[list][i][key])}</textarea></div>`}
+
+const views=[
+()=>`<h2>Personalia</h2><p class="lead">Je contactgegevens, zodat werkgevers je kunnen bereiken.</p>
+<div class="grid">
+${inp("Voornaam *","p.voornaam")}${inp("Achternaam *","p.achternaam")}
+${inp("Gewenste functie / titel","p.functie",{full:1,ph:"bijv. Marketingmedewerker"})}
+${inp("E-mailadres *","p.email",{type:"email"})}${inp("Telefoonnummer","p.tel",{type:"tel"})}
+${inp("Adres","p.adres",{ph:"Straat + huisnummer"})}${inp("Postcode","p.postcode")}
+${inp("Woonplaats","p.plaats")}${inp("Geboortedatum","p.geboorte",{hint:"(optioneel)",type:"date"})}
+${inp("LinkedIn / website","p.linkedin",{full:1,hint:"(optioneel)",ph:"linkedin.com/in/jouwnaam"})}
+<div class="full"><label>Pasfoto <small>(optioneel)</small></label><input type="file" id="foto" accept="image/*">${S.p.foto?`<p style="margin:8px 0 0"><img src="${S.p.foto}" style="height:70px;border-radius:8px"> <button class="btn" type="button" id="fotoDel" style="padding:4px 10px">Verwijderen</button></p>`:""}</div>
+</div>`,
+
+()=>`<h2>Profiel</h2><p class="lead">Een korte introductie over jezelf bovenaan je cv.</p>
+<div class="hint">Tip: schrijf 3 à 4 zinnen. Wie ben je, wat kun je, en wat zoek je? Bijvoorbeeld: <i>"Enthousiaste administratief medewerker met 4 jaar ervaring in de zorg. Nauwkeurig, klantgericht en een goede teamspeler. Op zoek naar een uitdagende rol in de planning."</i></div>
+<div class="grid">${area("Jouw profieltekst","profiel",{ph:"Schrijf hier je korte profiel…"})}</div>`,
+
+()=>`<h2>Werkervaring</h2><p class="lead">Begin met je meest recente baan. Ook stages, bijbanen en vrijwilligerswerk tellen mee.</p>
+${S.jobs.map((j,i)=>`<div class="item"><button class="rm" data-rm="jobs" data-i="${i}">Verwijderen</button><div class="grid">
+${listInp("jobs",i,"functie","Functie *")}${listInp("jobs",i,"bedrijf","Werkgever *")}
+${listInp("jobs",i,"plaats","Plaats")}<div></div>
+${listInp("jobs",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="jobs" data-i="${i}" data-k="tot" type="month" value="${esc(j.tot)}" ${j.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="jobs" data-i="${i}" data-k="nu" ${j.nu?"checked":""}> Ik werk hier nog</label></div>
+${listArea("jobs",i,"taken","Taken en resultaten",{hint:"(één per regel)",ph:"Klantvragen beantwoorden\nPlanning bijhouden\n…"})}
+</div></div>`).join("")}
+<button class="add" data-add="jobs">+ Werkervaring toevoegen</button>`,
+
+()=>`<h2>Opleidingen</h2><p class="lead">Je opleidingen, meest recente eerst.</p>
+${S.edu.map((e,i)=>`<div class="item"><button class="rm" data-rm="edu" data-i="${i}">Verwijderen</button><div class="grid">
+${listInp("edu",i,"opleiding","Opleiding *",{ph:"bijv. HBO Bedrijfskunde"})}${listInp("edu",i,"school","School / instelling *")}
+${listInp("edu",i,"plaats","Plaats")}<div></div>
+${listInp("edu",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="edu" data-i="${i}" data-k="tot" type="month" value="${esc(e.tot)}" ${e.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="edu" data-i="${i}" data-k="nu" ${e.nu?"checked":""}> Ik volg deze opleiding nog</label></div>
+${listArea("edu",i,"toelichting","Toelichting",{hint:"(optioneel: diploma, specialisatie, afstudeeronderwerp)"})}
+</div></div>`).join("")}
+<button class="add" data-add="edu">+ Opleiding toevoegen</button>`,
+
+()=>`<h2>Vaardigheden &amp; talen</h2><p class="lead">Waar ben je goed in?</p>
+<div class="grid">${area("Vaardigheden","skills",{hint:"(gescheiden door een komma of nieuwe regel)",ph:"Microsoft Excel, Klantgericht, Plannen, Teamwork…"})}</div>
+<h3 style="margin:22px 0 10px;font-size:16px">Talen</h3>
+${S.talen.map((t,i)=>`<div class="item"><button class="rm" data-rm="talen" data-i="${i}">Verwijderen</button><div class="grid">
+${listInp("talen",i,"taal","Taal",{ph:"bijv. Engels"})}
+<div><label>Niveau</label><select data-list="talen" data-i="${i}" data-k="niveau">${["Moedertaal","Uitstekend","Goed","Redelijk","Basis"].map(n=>`<option ${t.niveau===n?"selected":""}>${n}</option>`).join("")}</select></div>
+</div></div>`).join("")}
+<button class="add" data-add="talen">+ Taal toevoegen</button>`,
+
+()=>`<h2>Overig</h2><p class="lead">Alles is optioneel, maar kan het verschil maken.</p>
+<div class="grid">
+${inp("Rijbewijs","extra.rijbewijs",{ph:"bijv. B"})}${inp("Cursussen / certificaten","extra.cursussen",{ph:"bijv. EHBO, VCA"})}
+${area("Hobby's en interesses","extra.hobbys",{ph:"Voetbal, fotografie, vrijwilligerswerk…"})}
+${area("Referenties","extra.referenties",{ph:"Op aanvraag beschikbaar, of naam + functie + telefoonnummer"})}
+</div>`,
+
+()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt.</p>
+<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}</div>`,
+
+()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
+<div class="hint no-print">Kies in het printvenster “Opslaan als PDF” als bestemming. Zet “Kop- en voetteksten” uit voor het mooiste resultaat.</div>
+<div class="paper">${renderCV(S.tpl)}</div>`
+];
+
+/* ---------- CV renderers ---------- */
+function lines(t){return String(t||"").split(/\n+/).map(s=>s.trim()).filter(Boolean)}
+function skillList(){return String(S.skills||"").split(/[,\n]+/).map(s=>s.trim()).filter(Boolean)}
+function fullName(){return `${S.p.voornaam} ${S.p.achternaam}`.trim()||"Jouw Naam"}
+function addr(){return [S.p.adres,[S.p.postcode,S.p.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
+function birth(){if(!S.p.geboorte)return"";const[y,m,d]=S.p.geboorte.split("-");return `${+d}-${+m}-${y}`}
+function jobBody(j){const t=lines(j.taken);if(!t.length)return"";return t.length===1?`<p>${esc(t[0])}</p>`:`<ul>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
+function contacts(){return [S.p.email,S.p.tel,addr(),S.p.linkedin].filter(Boolean)}
+const jobs=()=>S.jobs.filter(j=>j.functie||j.bedrijf), edus=()=>S.edu.filter(e=>e.opleiding||e.school);
+
+function renderCV(t){return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
+
+function cv1(){
+  const sk=skillList(),ex=S.extra;
+  return `<div class="head">${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}<h1>${esc(fullName())}</h1>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}<div class="contact">${contacts().map(esc).join(" &nbsp;•&nbsp; ")}${birth()?` &nbsp;•&nbsp; geb. ${birth()}`:""}</div></div>
+  ${S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:""}
+  ${jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><div class="line"><span>${esc(j.functie)}</span><span>${period(j.van,j.tot,j.nu)}</span></div><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join(""):""}
+  ${edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><div class="line"><span>${esc(e.opleiding)}</span><span>${period(e.van,e.tot,e.nu)}</span></div><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):""}
+  ${sk.length?`<h2>Vaardigheden</h2><p>${sk.map(esc).join(" • ")}</p>`:""}
+  ${S.talen.filter(t=>t.taal).length?`<h2>Talen</h2><p>${S.talen.filter(t=>t.taal).map(t=>`${esc(t.taal)} (${esc(t.niveau||"")})`).join(" • ")}</p>`:""}
+  ${ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:""}
+  ${ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:""}
+  ${ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:""}
+  ${ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""}`;
+}
+
+function cv2(){
+  const sk=skillList(),ex=S.extra,tl=S.talen.filter(t=>t.taal);
+  return `<aside>${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}
+  <h2>Contact</h2>${contacts().map(c=>`<p>${esc(c)}</p>`).join("")}${birth()?`<p>Geboren: ${birth()}</p>`:""}
+  ${sk.length?`<h2>Vaardigheden</h2><ul>${sk.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+  ${tl.length?`<h2>Talen</h2>${tl.map(t=>`<p>${esc(t.taal)}<br><span class="muted">${esc(t.niveau||"")}</span></p>`).join("")}`:""}
+  ${ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:""}
+  ${ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:""}</aside>
+  <section><div class="name">${esc(fullName())}</div>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}
+  ${S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:""}
+  ${jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")} | ${period(j.van,j.tot,j.nu)}</div>${jobBody(j)}</div>`).join(""):""}
+  ${edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")} | ${period(e.van,e.tot,e.nu)}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):""}
+  ${ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:""}
+  ${ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""}</section>`;
+}
+
+function cv3(){
+  const sk=skillList(),ex=S.extra,tl=S.talen.filter(t=>t.taal);
+  const blk=(h,c)=>c?`<div class="blk"><h2>${h}</h2><div>${c}</div></div>`:"";
+  return `<div class="top">${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}<div><h1>${esc(S.p.voornaam)} <b>${esc(S.p.achternaam)}</b></h1>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}</div></div>
+  <div class="contact">${contacts().map(c=>`<span>${esc(c)}</span>`).join("")}${birth()?`<span>${birth()}</span>`:""}</div>
+  ${blk("Profiel",S.profiel?`<p>${esc(S.profiel)}</p>`:"")}
+  ${blk("Werkervaring",jobs().length?`<div class="tl">`+jobs().map(j=>`<div class="row"><div class="when">${period(j.van,j.tot,j.nu)}</div><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join("")+`</div>`:"")}
+  ${blk("Opleidingen",edus().length?`<div class="tl">`+edus().map(e=>`<div class="row"><div class="when">${period(e.van,e.tot,e.nu)}</div><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join("")+`</div>`:"")}
+  ${blk("Vaardigheden",sk.length?`<div class="chips">${sk.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:"")}
+  ${blk("Talen",tl.length?tl.map(t=>`<p>${esc(t.taal)} <span class="muted">– ${esc(t.niveau||"")}</span></p>`).join(""):"")}
+  ${blk("Cursussen",ex.cursussen?`<p>${esc(ex.cursussen)}</p>`:"")}
+  ${blk("Rijbewijs",ex.rijbewijs?`<p>${esc(ex.rijbewijs)}</p>`:"")}
+  ${blk("Hobby's",ex.hobbys?`<p>${esc(ex.hobbys)}</p>`:"")}
+  ${blk("Referenties",ex.referenties?`<p>${esc(ex.referenties)}</p>`:"")}`;
+}
+
+/* ---------- app shell ---------- */
+function render(){
+  $("#steps").innerHTML=STEPS.map((s,i)=>`<div class="${i===step?"on":i<step?"done":""}" data-go="${i}">${i+1}. ${s}</div>`).join("");
+  const last=step===STEPS.length-1;
+  $("#stage").innerHTML=views[step]()+(last?"":`<div class="err" id="err"></div><div class="nav"><button class="btn" id="prev" ${step===0?"disabled style='visibility:hidden'":""}>← Vorige</button><button class="btn primary" id="next">${step===STEPS.length-2?"Maak mijn cv →":"Volgende →"}</button></div>`);
+  window.scrollTo(0,0);
+}
+function validate(){
+  if(step===0){if(!S.p.voornaam.trim()||!S.p.achternaam.trim())return"Vul je voor- en achternaam in.";if(!/^\S+@\S+\.\S+$/.test(S.p.email))return"Vul een geldig e-mailadres in."}
+  return"";
+}
+function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));render()}
+
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.id==="next"){const m=validate();if(m){$("#err").textContent=m;return}go(step+1)}
+  else if(t.id==="prev")go(step-1);
+  else if(t.dataset.go!==undefined&&+t.dataset.go<step)go(+t.dataset.go);
+  else if(t.dataset.add){const a=t.dataset.add;S[a].push(a==="jobs"?{functie:"",bedrijf:"",plaats:"",van:"",tot:"",nu:false,taken:""}:a==="edu"?{opleiding:"",school:"",plaats:"",van:"",tot:"",nu:false,toelichting:""}:{taal:"",niveau:"Goed"});save();render()}
+  else if(t.dataset.rm){S[t.dataset.rm].splice(+t.dataset.i,1);save();render()}
+  else if(t.closest("[data-tpl]")){S.tpl=+t.closest("[data-tpl]").dataset.tpl;save();render()}
+  else if(t.id==="fotoDel"){S.p.foto="";save();render()}
+  else if(t.id==="chg")go(6);
+  else if(t.id==="edit")go(0);
+  else if(t.id==="reset"){if(confirm("Weet je zeker dat je alle gegevens wilt wissen?")){S=empty();save();go(0)}}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.path){set(t.dataset.path,t.value);save()}
+  else if(t.dataset.list){
+    const it=S[t.dataset.list][+t.dataset.i];
+    it[t.dataset.k]=t.type==="checkbox"?t.checked:t.value;save();
+    if(t.type==="checkbox")render();
+  }
+});
+document.addEventListener("change",e=>{
+  if(e.target.id!=="foto"||!e.target.files[0])return;
+  const r=new FileReader();
+  r.onload=()=>{const img=new Image();img.onload=()=>{
+    const c=document.createElement("canvas"),s=Math.min(1,500/Math.max(img.width,img.height));
+    c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    S.p.foto=c.toDataURL("image/jpeg",.85);save();render()};img.src=r.result};
+  r.readAsDataURL(e.target.files[0]);
+});
+render();
+</script>
+</body>
+</html>
