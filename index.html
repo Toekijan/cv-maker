@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CV Maker</title>
+<script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mute:#667085;--line:#dfe3ec;--brand:#2f5bea;--brand-d:#2347c0}
 *{box-sizing:border-box}
@@ -195,7 +196,7 @@ ${area("Referenties","extra.referenties",{ph:"Op aanvraag beschikbaar, of naam +
 ()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt.</p>
 <div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}</div>`,
 
-()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
+()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
 <div class="hint no-print">Kies in het printvenster “Opslaan als PDF” als bestemming. Zet “Kop- en voetteksten” uit voor het mooiste resultaat.</div>
 <div class="paper">${renderCV(S.tpl)}</div>`
 ];
@@ -258,6 +259,92 @@ function cv3(){
   ${blk("Referenties",ex.referenties?`<p>${esc(ex.referenties)}</p>`:"")}`;
 }
 
+/* ---------- Word (.docx) export ---------- */
+function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.width,i.height]);i.onerror=()=>r(null);i.src=src})}
+async function buildDocx(){
+  const d=window.docx,t=S.tpl;
+  const TH={1:{font:"Georgia",acc:"222222",sub:"444444"},2:{font:"Calibri",acc:"1F3A5F",sub:"4A6FA5"},3:{font:"Arial",acc:"0F8B6D",sub:"0F8B6D"}}[t];
+  const MAINW=t===2?7500:9638, NONE={style:d.BorderStyle.NONE,size:0,color:"FFFFFF"};
+  const run=(text,o={})=>new d.TextRun({text,font:TH.font,size:21,...o});
+  const txt=(s,o={},po={})=>new d.Paragraph({children:[run(s,o)],spacing:{after:60},...po});
+  const heading=(s,color,line)=>new d.Paragraph({children:[run(s.toUpperCase(),{bold:true,size:22,color:color||TH.acc,characterSpacing:30})],spacing:{before:260,after:100},keepNext:true,
+    border:t===3?undefined:{bottom:{style:d.BorderStyle.SINGLE,size:6,color:line||(t===1?"999999":TH.sub),space:2}}});
+  const body=arr=>arr.length>1?arr.map(x=>new d.Paragraph({children:[run(x)],bullet:{level:0},spacing:{after:20}})):arr.map(x=>txt(x));
+  const entry=(title,sub,when,arr)=>[
+    new d.Paragraph({children:[run(title,{bold:true,size:22}),run("\t"+when,{italics:t===1,color:TH.sub,size:19})],tabStops:[{type:d.TabStopType.RIGHT,position:MAINW}],spacing:{before:100,after:20},keepNext:true}),
+    ...(sub?[txt(sub,{color:"666666",size:19})]:[]),...body(arr)];
+  const sk=skillList(),tl=S.talen.filter(x=>x.taal),ex=S.extra;
+  const jobsEl=()=>jobs().length?[heading("Werkervaring"),...jobs().flatMap(j=>entry(j.functie||j.bedrijf,[j.bedrijf&&j.functie?j.bedrijf:"",j.plaats].filter(Boolean).join(", "),period(j.van,j.tot,j.nu),lines(j.taken)))]:[];
+  const eduEl=()=>edus().length?[heading("Opleidingen"),...edus().flatMap(e=>entry(e.opleiding||e.school,[e.opleiding?e.school:"",e.plaats].filter(Boolean).join(", "),period(e.van,e.tot,e.nu),lines(e.toelichting)))]:[];
+  const profEl=()=>S.profiel?[heading("Profiel"),txt(S.profiel)]:[];
+  const simple=(h,s)=>s?[heading(h),txt(s)]:[];
+
+  // foto
+  let photo=null;
+  if(S.p.foto){const dim=await imgSize(S.p.foto);if(dim){
+    const max=t===2?120:t===1?110:100,k=max/Math.max(dim[0],dim[1]);
+    const bin=atob(S.p.foto.split(",")[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    photo=new d.ImageRun({data:bytes,type:"jpg",transformation:{width:Math.round(dim[0]*k),height:Math.round(dim[1]*k)}});
+  }}
+  const contactLine=contacts().concat(birth()?["geb. "+birth()]:[]);
+  let children,margin={top:1134,bottom:1134,left:1134,right:1134};
+
+  if(t===1){
+    children=[
+      ...(photo?[new d.Paragraph({children:[photo],alignment:d.AlignmentType.CENTER,spacing:{after:100}})]:[]),
+      new d.Paragraph({children:[run(fullName(),{bold:true,size:52})],alignment:d.AlignmentType.CENTER,spacing:{after:20}}),
+      ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{italics:true,size:24,color:"444444"})],alignment:d.AlignmentType.CENTER})]:[]),
+      new d.Paragraph({children:[run(contactLine.join("  •  "),{size:19,color:"444444"})],alignment:d.AlignmentType.CENTER,spacing:{before:80,after:120},border:{bottom:{style:d.BorderStyle.SINGLE,size:12,color:"222222",space:6}}}),
+      ...profEl(),...jobsEl(),...eduEl(),
+      ...(sk.length?[heading("Vaardigheden"),txt(sk.join("  •  "))]:[]),
+      ...(tl.length?[heading("Talen"),txt(tl.map(x=>`${x.taal} (${x.niveau||""})`).join("  •  "))]:[]),
+      ...simple("Cursussen",ex.cursussen),...simple("Rijbewijs",ex.rijbewijs),...simple("Hobby's",ex.hobbys),...simple("Referenties",ex.referenties)];
+  } else if(t===3){
+    children=[
+      ...(photo?[new d.Paragraph({children:[photo],spacing:{after:100}})]:[]),
+      new d.Paragraph({children:[run(S.p.voornaam+" ",{size:60,color:"333333"}),run(S.p.achternaam,{size:60,bold:true,color:TH.acc})],spacing:{after:20}}),
+      ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:25,color:TH.acc})]})]:[]),
+      new d.Paragraph({children:[run(contactLine.join("   |   "),{size:19,color:"555555"})],spacing:{before:100,after:100},border:{bottom:{style:d.BorderStyle.SINGLE,size:6,color:"DDDDDD",space:6}}}),
+      ...profEl(),...jobsEl(),...eduEl(),
+      ...(sk.length?[heading("Vaardigheden"),txt(sk.join("  •  "))]:[]),
+      ...(tl.length?[heading("Talen"),...tl.map(x=>txt(`${x.taal} – ${x.niveau||""}`))]:[]),
+      ...simple("Cursussen",ex.cursussen),...simple("Rijbewijs",ex.rijbewijs),...simple("Hobby's",ex.hobbys),...simple("Referenties",ex.referenties)];
+  } else {
+    margin={top:0,bottom:0,left:0,right:0};
+    const W="FFFFFF",sideHead=s=>heading(s,"9FC2EE","7F97BD"),sideTxt=s=>txt(s,{color:W,size:19});
+    const side=[
+      ...(photo?[new d.Paragraph({children:[photo],alignment:d.AlignmentType.CENTER,spacing:{after:160}})]:[]),
+      sideHead("Contact"),...contactLine.map(sideTxt),
+      ...(sk.length?[sideHead("Vaardigheden"),...sk.map(s=>sideTxt("• "+s))]:[]),
+      ...(tl.length?[sideHead("Talen"),...tl.map(x=>new d.Paragraph({children:[run(x.taal,{color:W,size:19}),run("  "+(x.niveau||""),{color:"C4D4EA",size:17})],spacing:{after:60}}))]:[]),
+      ...(ex.rijbewijs?[sideHead("Rijbewijs"),sideTxt(ex.rijbewijs)]:[]),
+      ...(ex.hobbys?[sideHead("Hobby's"),sideTxt(ex.hobbys)]:[])];
+    const main=[
+      new d.Paragraph({children:[run(fullName(),{bold:true,size:54,color:TH.acc})],spacing:{after:20}}),
+      ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:26,color:TH.sub})],spacing:{after:80}})]:[]),
+      ...profEl(),...jobsEl(),...eduEl(),...simple("Cursussen",ex.cursussen),...simple("Referenties",ex.referenties)];
+    const bd={top:NONE,bottom:NONE,left:NONE,right:NONE};
+    const table=new d.Table({width:{size:11906,type:d.WidthType.DXA},columnWidths:[3400,8506],
+      borders:{...bd,insideHorizontal:NONE,insideVertical:NONE},
+      rows:[new d.TableRow({height:{value:16700,rule:d.HeightRule.ATLEAST},children:[
+        new d.TableCell({width:{size:3400,type:d.WidthType.DXA},borders:bd,shading:{type:d.ShadingType.CLEAR,fill:TH.acc,color:"auto"},margins:{top:600,bottom:400,left:360,right:360},children:side}),
+        new d.TableCell({width:{size:8506,type:d.WidthType.DXA},borders:bd,margins:{top:600,bottom:400,left:480,right:480},children:main})]})]});
+    children=[table,new d.Paragraph({children:[new d.TextRun({text:"",size:2})],spacing:{before:0,after:0,line:20,lineRule:d.LineRuleType.EXACT}})];
+  }
+  return new d.Document({creator:fullName(),title:"CV "+fullName(),
+    styles:{default:{document:{run:{font:TH.font,size:21}}}},
+    sections:[{properties:{page:{size:{width:11906,height:16838},margin}},children}]});
+}
+async function downloadWord(){
+  if(!window.docx){alert("De Word-bibliotheek kon niet geladen worden. Controleer je internetverbinding en probeer het opnieuw.");return}
+  try{
+    const blob=await window.docx.Packer.toBlob(await buildDocx());
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=("CV_"+fullName()).replace(/\s+/g,"_")+".docx";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }catch(err){console.error(err);alert("Het Word-bestand maken is mislukt: "+err.message)}
+}
+
 /* ---------- app shell ---------- */
 function render(){
   $("#steps").innerHTML=STEPS.map((s,i)=>`<div class="${i===step?"on":i<step?"done":""}" data-go="${i}">${i+1}. ${s}</div>`).join("");
@@ -280,6 +367,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.rm){S[t.dataset.rm].splice(+t.dataset.i,1);save();render()}
   else if(t.closest("[data-tpl]")){S.tpl=+t.closest("[data-tpl]").dataset.tpl;save();render()}
   else if(t.id==="fotoDel"){S.p.foto="";save();render()}
+  else if(t.id==="dlword")downloadWord();
   else if(t.id==="chg")go(6);
   else if(t.id==="edit")go(0);
   else if(t.id==="reset"){if(confirm("Weet je zeker dat je alle gegevens wilt wissen?")){S=empty();save();go(0)}}
