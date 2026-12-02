@@ -95,8 +95,59 @@ button.add{background:none;border:1.5px dashed var(--brand);color:var(--brand);p
 .t3 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .t3 .chips span{background:#e6f6f1;color:#0b6b54;padding:2px 10px;border-radius:99px;font-size:9.5pt}
 
+/* ===== Eigen formats ===== */
+.tc{font-family:var(--font);font-size:var(--fs);color:#222}
+.tc.s0 .mainc{padding:16mm 18mm}
+.tc.sl,.tc.sr{display:grid;grid-template-columns:var(--sw) 1fr}
+.tc.sr{grid-template-columns:1fr var(--sw)}
+.tc .mainc{padding:16mm 12mm;min-width:0}
+.tc aside{background:var(--side);color:var(--sidetxt);padding:16mm 7mm;min-width:0}
+.tc aside p,.tc aside li{font-size:.95em;word-break:break-word}
+.tc .name{font-size:var(--ns);font-weight:700;color:var(--acc);line-height:1.1}
+.tc .role{font-size:1.2em;color:var(--acc);margin:4px 0 8px}
+.tc .contactl{font-size:.92em;color:#555;margin:6px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+.tc.ac .hdr{text-align:center}
+.tc img.photo{width:32mm;height:32mm;margin-bottom:10px}
+.tc.ac.s0 img.photo{margin-left:auto;margin-right:auto}
+.tc aside img.photo{margin:0 auto 12px}
+.tc img.photo.round{border-radius:50%}.tc img.photo.rounded{border-radius:8px}
+.tc h2{font-size:1.1em;color:var(--acc);margin:16px 0 7px;font-weight:700}
+.tc.caps h2{text-transform:uppercase;letter-spacing:1.5px;font-size:.98em}
+.tc.hd-line h2{border-bottom:1.5px solid var(--acc);padding-bottom:2px}
+.tc.hd-bar h2{background:var(--acc);color:var(--acctxt);padding:3px 8px}
+.tc aside h2,.tc.hd-line aside h2,.tc.hd-bar aside h2{background:none;color:var(--sidetxt);border-bottom:1px solid currentColor;padding:0 0 3px;margin:16px 0 6px}
+.tc aside h2:first-of-type{margin-top:0}
+.tc .line{display:flex;justify-content:space-between;gap:10px}
+.tc .line .when{white-space:nowrap;color:var(--acc);font-size:.92em}
+.tc .muted{color:#666}
+.tc aside .muted{color:inherit;opacity:.8}
+.tplbtns{display:flex;gap:6px;justify-content:center;margin-top:8px}
+button.btn.sm{padding:5px 10px;font-size:13px}
+.uploadbox{margin-top:22px;border:2px dashed var(--line);border-radius:12px;padding:18px;background:#fafbfd}
+.uploadbox p{margin:4px 0 12px;color:var(--mute);font-size:14px}
+.uploadbox .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.uploadbox input[type=file]{width:auto;flex:1;min-width:200px}
+#editor{display:none;position:fixed;inset:0;background:rgba(20,28,45,.55);z-index:50;padding:14px}
+#editor.open{display:block}
+.edwrap{background:var(--bg);border-radius:14px;height:100%;max-width:1280px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+.edbar{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+#edbody{flex:1;display:flex;min-height:0}
+.edctl{width:340px;flex:none;overflow:auto;padding:16px;background:#fff;border-right:1px solid var(--line)}
+.edctl>div{margin-bottom:12px}
+.edctl h3{font-size:14px;margin:18px 0 8px;color:var(--brand-d)}
+.edctl input[type=range]{padding:0}
+.edprev{flex:1;overflow:auto;padding:16px;background:#cfd5e3}
+.edref{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;font-size:12px;color:#333}
+.edref img{max-height:200px;border:1px solid #999;background:#fff}
+.edpaper .cv{zoom:.7}
+.ordrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;font-size:13px;background:#fafbfd}
+.ordrow span{flex:1}.ordrow button{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:2px 8px}
+@media(max-width:800px){#edbody{flex-direction:column}.edctl{width:auto;max-height:45%;border-right:0;border-bottom:1px solid var(--line)}.edpaper .cv{zoom:.42}}
+
 @media print{
   @page{size:A4;margin:0}
+  #editor{display:none!important}
+  .tc aside,.tc.hd-bar h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff}
   header.app,.steps,.result-bar,.nav,.hint,.no-print{display:none!important}
   main{max-width:none;padding:0}.card{border:0;padding:0}
@@ -113,6 +164,10 @@ button.add{background:none;border:1.5px dashed var(--brand);color:var(--brand);p
   <div class="steps" id="steps"></div>
   <div class="card" id="stage"></div>
 </main>
+<div id="editor"><div class="edwrap">
+  <div class="edbar"><b id="edtitle">Format aanpassen</b><span style="flex:1"></span><button class="btn" id="edcancel">Annuleren</button><button class="btn primary" id="edsave">Opslaan en gebruiken</button></div>
+  <div id="edbody"></div>
+</div></div>
 
 <script>
 const STEPS=["Personalia","Profiel","Werkervaring","Opleidingen","Vaardigheden","Overig","Opmaak","Jouw cv"];
@@ -193,8 +248,13 @@ ${area("Hobby's en interesses","extra.hobbys",{ph:"Voetbal, fotografie, vrijwill
 ${area("Referenties","extra.referenties",{ph:"Op aanvraag beschikbaar, of naam + functie + telefoonnummer"})}
 </div>`,
 
-()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt.</p>
-<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}</div>`,
+()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt, of voeg hieronder je eigen format toe.</p>
+<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}
+${FORMATS.map(f=>`<div class="tpl ${S.tpl===f.id?"sel":""}" data-tpl="${f.id}"><div class="thumb">${renderCV(f.id)}</div><b>${esc(f.name)}</b><span>Eigen format</span><div class="tplbtns"><button class="btn sm" data-fedit="${f.id}">Aanpassen</button><button class="btn sm" data-fdel="${f.id}" style="color:#b42318">Verwijderen</button></div></div>`).join("")}</div>
+<div class="uploadbox"><b>Eigen format toevoegen</b>
+<p>Upload een voorbeeld-cv als foto (PNG/JPG), PDF of Word (.docx). De app haalt er kleuren, zijbalk, uitlijning en kopstijl uit (bij PDF en Word ook het lettertype). Daarna kun je alles nog bijstellen. Het cv gebruikt alleen jouw eigen gegevens: de inhoud van het voorbeeld wordt niet overgenomen.</p>
+<div class="row2"><input type="file" id="fmtfile" accept="image/*,.pdf,.docx"><button class="btn" id="fmtnew" type="button">Zonder upload beginnen</button></div>
+<div class="err" id="fmterr"></div></div>`,
 
 ()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
 <div class="hint no-print">Kies in het printvenster “Opslaan als PDF” als bestemming. Zet “Kop- en voetteksten” uit voor het mooiste resultaat.</div>
@@ -211,7 +271,7 @@ function jobBody(j){const t=lines(j.taken);if(!t.length)return"";return t.length
 function contacts(){return [S.p.email,S.p.tel,addr(),S.p.linkedin].filter(Boolean)}
 const jobs=()=>S.jobs.filter(j=>j.functie||j.bedrijf), edus=()=>S.edu.filter(e=>e.opleiding||e.school);
 
-function renderCV(t){return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
+function renderCV(t){if(typeof t==="string"){const F=getFormat(t);if(F)return cvWrap(F);t=1}return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
 
 function cv1(){
   const sk=skillList(),ex=S.extra;
@@ -338,11 +398,311 @@ async function buildDocx(){
 async function downloadWord(){
   if(!window.docx){alert("De Word-bibliotheek kon niet geladen worden. Controleer je internetverbinding en probeer het opnieuw.");return}
   try{
-    const blob=await window.docx.Packer.toBlob(await buildDocx());
+    const cf=typeof S.tpl==="string"&&getFormat(S.tpl);
+    const blob=await window.docx.Packer.toBlob(cf?await buildDocxCustom(cf):await buildDocx());
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);
     a.download=("CV_"+fullName()).replace(/\s+/g,"_")+".docx";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }catch(err){console.error(err);alert("Het Word-bestand maken is mislukt: "+err.message)}
+}
+
+/* ---------- eigen formats: model ---------- */
+const FONTLIST=["Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Segoe UI","Georgia","Times New Roman","Cambria","Garamond"];
+const TITLES={profiel:"Profiel",jobs:"Werkervaring",edu:"Opleidingen",skills:"Vaardigheden",talen:"Talen",cursussen:"Cursussen",rijbewijs:"Rijbewijs",hobbys:"Hobby's",referenties:"Referenties"};
+const DEFORDER=["profiel","jobs","edu","skills","talen","cursussen","rijbewijs","hobbys","referenties"];
+const SIDEKEYS=["skills","talen","rijbewijs","hobbys"];
+const SERIFRE=/times|georgia|garamond|cambria|palatino|book|serif|minion/i;
+const lumH=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
+const defaultFormat=()=>({name:"Mijn format",font:"Calibri",acc:"#1f3a5f",side:"none",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round",fs:10.5,ns:26,order:DEFORDER.slice()});
+function normF(f){
+  const D=defaultFormat(),o=Object.assign({},D,f||{});
+  const hexOk=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?String(v).toLowerCase():d;
+  const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+  o.acc=hexOk(o.acc,D.acc);o.sideBg=hexOk(o.sideBg,D.sideBg);
+  o.font=String(o.font||D.font).replace(/[^\w \-]/g,"").slice(0,40)||D.font;
+  o.side=["none","left","right"].includes(o.side)?o.side:"none";
+  o.align=o.align==="center"?"center":"left";
+  o.head=["line","bar","plain"].includes(o.head)?o.head:"line";
+  o.photo=["round","rounded","square"].includes(o.photo)?o.photo:"round";
+  o.caps=!!o.caps;o.sw=num(o.sw,24,42,32);o.fs=num(o.fs,9,12,10.5);o.ns=num(o.ns,18,40,26);
+  const ord=[].concat(o.order||[]).filter((k,i,a)=>DEFORDER.includes(k)&&a.indexOf(k)===i);
+  o.order=ord.concat(DEFORDER.filter(k=>!ord.includes(k)));
+  o.name=String(o.name||D.name).slice(0,40);
+  delete o._info;
+  return o;
+}
+let FORMATS=loadFormats();
+function loadFormats(){try{const a=JSON.parse(localStorage.getItem("cvformats"));if(Array.isArray(a))return a.filter(x=>x&&typeof x.id==="string").map(x=>Object.assign(normF(x),{id:x.id}))}catch(e){}return[]}
+function saveFormats(){try{localStorage.setItem("cvformats",JSON.stringify(FORMATS))}catch(e){alert("Het format opslaan is mislukt (browseropslag vol of geblokkeerd).")}}
+const getFormat=id=>FORMATS.find(f=>f.id===id);
+
+/* ---------- eigen formats: inhoud + HTML ---------- */
+function secData(key){
+  const ex=S.extra,title=TITLES[key],tx=s=>s?{title,kind:"text",text:s}:null;
+  switch(key){
+    case"profiel":return tx(S.profiel);
+    case"jobs":{const a=jobs();return a.length?{title,kind:"entries",items:a.map(j=>({title:j.functie||j.bedrijf,sub:[j.bedrijf&&j.functie?j.bedrijf:"",j.plaats].filter(Boolean).join(", "),when:period(j.van,j.tot,j.nu),bullets:lines(j.taken)}))}:null}
+    case"edu":{const a=edus();return a.length?{title,kind:"entries",items:a.map(e=>({title:e.opleiding||e.school,sub:[e.opleiding?e.school:"",e.plaats].filter(Boolean).join(", "),when:period(e.van,e.tot,e.nu),bullets:lines(e.toelichting)}))}:null}
+    case"skills":{const a=skillList();return a.length?{title,kind:"list",items:a}:null}
+    case"talen":{const a=S.talen.filter(t=>t.taal).map(t=>t.niveau?`${t.taal} (${t.niveau})`:t.taal);return a.length?{title,kind:"list",items:a}:null}
+    case"cursussen":return tx(ex.cursussen);
+    case"rijbewijs":return tx(ex.rijbewijs);
+    case"hobbys":return tx(ex.hobbys);
+    case"referenties":return tx(ex.referenties);
+  }
+  return null;
+}
+const bul=a=>a.length?(a.length===1?`<p>${esc(a[0])}</p>`:`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`):"";
+function cvWrap(F){
+  const hasSide=F.side!=="none";
+  const mainKeys=hasSide?F.order.filter(k=>!SIDEKEYS.includes(k)):F.order, sideKeys=hasSide?F.order.filter(k=>SIDEKEYS.includes(k)):[];
+  const sec=(k,side)=>{const m=secData(k);if(!m)return"";
+    const b=m.kind==="text"?`<p>${esc(m.text)}</p>`
+      :m.kind==="entries"?m.items.map(e=>`<div class="row"><div class="line"><b>${esc(e.title)}</b><span class="when">${esc(e.when)}</span></div>${e.sub?`<div class="muted">${esc(e.sub)}</div>`:""}${bul(e.bullets)}</div>`).join("")
+      :side?`<ul>${m.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${m.items.map(esc).join(" • ")}</p>`;
+    return `<h2>${esc(m.title)}</h2>${b}`};
+  const photo=S.p.foto?`<img class="photo ${F.photo}" src="${S.p.foto}">`:"";
+  const cl=contacts().concat(birth()?["geb. "+birth()]:[]);
+  const head=`<div class="hdr">${hasSide?"":photo}<div class="name">${esc(fullName())}</div>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}${hasSide?"":`<div class="contactl">${cl.map(esc).join(" &nbsp;•&nbsp; ")}</div>`}</div>`;
+  const aside=hasSide?`<aside>${photo}<h2>Contact</h2>${cl.map(c=>`<p>${esc(c)}</p>`).join("")}${sideKeys.map(k=>sec(k,true)).join("")}</aside>`:"";
+  const main=`<div class="mainc">${head}${mainKeys.map(k=>sec(k,false)).join("")}</div>`;
+  const cls=["cv","tc",hasSide?(F.side==="left"?"sl":"sr"):"s0",F.align==="center"?"ac":"","hd-"+F.head,F.caps?"caps":""].filter(Boolean).join(" ");
+  const stack=`'${F.font}',${SERIFRE.test(F.font)?"Georgia,serif":"Arial,sans-serif"}`;
+  const vars=`--acc:${F.acc};--acctxt:${lumH(F.acc)>.6?"#222":"#fff"};--side:${F.sideBg};--sidetxt:${lumH(F.sideBg)>.6?"#222":"#fff"};--sw:${F.sw}%;--font:${stack};--fs:${F.fs}pt;--ns:${F.ns}pt`;
+  return `<div class="${cls}" style="${vars}">${F.side==="right"?main+aside:aside+main}</div>`;
+}
+
+/* ---------- eigen formats: analyse van upload ---------- */
+const JSZIP="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js",PDFJS="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js",PDFWORKER="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+const _ls={};
+function loadScript(u){return _ls[u]||(_ls[u]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete _ls[u];no(new Error("Een benodigde bibliotheek kon niet geladen worden. Controleer je internetverbinding."))};document.head.appendChild(s)}))}
+const toHex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+function pickFont(name,generic){
+  const n=String(name||"").toLowerCase().replace(/[^a-z]/g,"");
+  for(const f of FONTLIST)if(n.includes(f.toLowerCase().replace(/ /g,"")))return f;
+  if(/liberationserif/.test(n))return"Times New Roman";if(/liberationsans|helvetica/.test(n))return"Arial";if(/dejavusans/.test(n))return"Verdana";if(/dejavuserif/.test(n))return"Georgia";if(/^times|times(roman|new)/.test(n))return"Times New Roman";
+  const clean=String(name||"").replace(/^[A-Z]{6}\+/,"").replace(/[-,](bold|italic|regular|light|medium|semibold).*$/i,"").replace(/[^\w \-]/g,"").trim();
+  if(clean&&clean.length>2&&!/^(g_d|f\d|font)/i.test(clean))return clean;
+  return generic==="serif"?"Georgia":"Calibri";
+}
+function analyzeImage(src,iw,ih){
+  const W=800,H=Math.max(1,Math.round(ih*W/iw));
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(src,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data;
+  const P=(i,j)=>{const o=(j*W+i)*4;return[d[o],d[o+1],d[o+2]]};
+  const lum=p=>.299*p[0]+.587*p[1]+.114*p[2];
+  const isBg=p=>p[0]>245&&p[1]>245&&p[2]>245;
+  const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+  const dom=pts=>{const m=new Map();for(const p of pts){const k=((p[0]>>4)<<8)|((p[1]>>4)<<4)|(p[2]>>4);let e=m.get(k);if(!e){e={n:0,r:0,g:0,b:0};m.set(k,e)}e.n++;e.r+=p[0];e.g+=p[1];e.b+=p[2]}
+    let b=null;for(const e of m.values())if(!b||e.n>b.n)b=e;
+    return b?{c:[b.r/b.n,b.g/b.n,b.b/b.n].map(Math.round),frac:b.n/pts.length}:{c:[255,255,255],frac:0}};
+  // zijbalk: aaneengesloten kolommen met één egale (niet-witte) kleur, vanaf de linker- of rechterrand
+  const cols=[];for(let i=0;i<W;i++){const pts=[];for(let j=0;j<H;j+=3)pts.push(P(i,j));cols.push(dom(pts))}
+  const run=(start,dir)=>{const ref=cols[start];if(ref.frac<.6||isBg(ref.c))return{len:0};let i=start;while(i>=0&&i<W&&cols[i].frac>.55&&dist(cols[i].c,ref.c)<45)i+=dir;return{len:Math.abs(i-start)+3,c:ref.c}};
+  const L=run(3,1),R=run(W-4,-1),best=L.len>=R.len?{...L,s:"left"}:{...R,s:"right"};
+  let side="none",sideC=null,sw=.32;
+  if(best.len/W>=.14&&best.len/W<=.52){side=best.s;sideC=best.c;sw=best.len/W}
+  let x0=Math.round(W*.06),x1=Math.round(W*.94);
+  if(side==="left")x0=best.len+4;else if(side==="right")x1=W-best.len-4;
+  // accentkleur: meest voorkomende verzadigde kleur in het hoofdgedeelte
+  const sat=[];for(let j=0;j<H;j+=2)for(let i=x0;i<x1;i+=2){const p=P(i,j);if(Math.max(...p)-Math.min(...p)>55&&!isBg(p))sat.push(p)}
+  let acc=sat.length>40?dom(sat).c:null;
+  if(!acc)acc=sideC&&lum(sideC)<200?sideC:[34,34,34];
+  // uitlijning van de kop
+  let first=-1;for(let j=0;j<H&&first<0;j++)for(let i=x0;i<x1;i+=2){const p=P(i,j);if(lum(p)<150&&!isBg(p)){first=j;break}}
+  let align="left";
+  if(first>=0){let sx=0,n=0,mn=1e9,mx=-1;for(let j=first;j<Math.min(H,first+H*.12);j++)for(let i=x0;i<x1;i++){if(lum(P(i,j))<170){sx+=i;n++;if(i<mn)mn=i;if(i>mx)mx=i}}
+    if(n>30&&Math.abs((sx/n-x0)/(x1-x0)-.5)<.07&&(mx-mn)/(x1-x0)>.25)align="center"}
+  // kopstijl: gekleurde balken of dunne lijnen
+  const near=[],thin=[];
+  for(let j=0;j<H;j++){let a=0,b=0,k=0;for(let i=x0;i<x1;i+=2){const p=P(i,j);b++;if(dist(p,acc)<60)a++;if(!isBg(p)&&lum(p)<215)k++}near.push(a/b>.45&&sat.length>40);thin.push(k/b>=.7)}
+  const groups=a=>{const out=[];let s=-1;a.forEach((v,j)=>{if(v&&s<0)s=j;if((!v||j===a.length-1)&&s>=0){out.push(v&&j===a.length-1?j-s+1:j-s);s=-1}});return out};
+  const bars=groups(near).filter(n=>n>=6&&n<=40).length,lns=groups(thin).filter(n=>n<=4).length;
+  const head=bars>=2?"bar":lns>=2?"line":"plain";
+  return{font:"Calibri",acc:toHex(acc),side,sideBg:toHex(sideC||acc),sw:Math.round(Math.min(42,Math.max(24,sw*100))),align,head,caps:true,photo:"round",fs:10.5,ns:26,order:DEFORDER.slice(),_info:`zijbalk: ${side==="none"?"geen":side==="left"?"links":"rechts"}, kop: ${align==="center"?"gecentreerd":"links"}, kopstijl: ${head}`};
+}
+function refThumb(src,w,h){const c=document.createElement("canvas"),k=360/w;c.width=360;c.height=Math.round(h*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}
+const loadImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Deze afbeelding kon niet gelezen worden."));i.src=url});
+async function analyzePdf(file){
+  await loadScript(PDFJS);
+  const lib=window.pdfjsLib;
+  if(!lib.GlobalWorkerOptions.workerSrc){const r=await fetch(PDFWORKER);if(!r.ok)throw new Error("PDF-onderdeel kon niet geladen worden.");lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:"text/javascript"}))}
+  const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+  const page=await pdf.getPage(1),vp=page.getViewport({scale:1.5});
+  const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+  await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+  const F=analyzeImage(cv,cv.width,cv.height);
+  try{
+    const tc=await page.getTextContent(),sizes={},fams={};let maxS=0;
+    for(const it of tc.items){const s=(it.str||"").trim();if(!s)continue;const sz=Math.round(Math.abs(it.transform[3])*2)/2;if(!sz)continue;
+      sizes[sz]=(sizes[sz]||0)+s.length;if(sz>maxS)maxS=sz;
+      let nm="";try{nm=page.commonObjs.get(it.fontName).name||""}catch(e){}
+      const gen=tc.styles[it.fontName]?.fontFamily||"";const key=nm+"|"+gen;fams[key]=(fams[key]||0)+s.length}
+    const topS=Object.entries(sizes).sort((a,b)=>b[1]-a[1])[0];
+    if(topS)F.fs=Math.min(12,Math.max(9,+topS[0]));
+    if(maxS)F.ns=Math.min(40,Math.max(18,maxS));
+    const topF=Object.entries(fams).sort((a,b)=>b[1]-a[1])[0];
+    if(topF){const[nm,gen]=topF[0].split("|");F.font=pickFont(nm,gen)}
+  }catch(e){console.warn("Tekstanalyse PDF mislukt",e)}
+  F._info+=`, lettertype: ${F.font}`;
+  return{F,ref:refThumb(cv,cv.width,cv.height)};
+}
+async function analyzeDocx(file){
+  await loadScript(JSZIP);
+  let zip;try{zip=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){throw new Error("Dit is geen geldig .docx-bestand (oude .doc-bestanden worden niet ondersteund).")}
+  const rd=async n=>zip.file(n)?await zip.file(n).async("string"):"";
+  const doc=await rd("word/document.xml"),sty=await rd("word/styles.xml"),th=await rd("word/theme/theme1.xml");
+  if(!doc)throw new Error("Dit is geen geldig .docx-bestand.");
+  const cnt=(re,src)=>{const m={};let r;const rx=new RegExp(re,"g");while((r=rx.exec(src)))m[r[1]]=(m[r[1]]||0)+1;return m};
+  const top=m=>Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  const F=defaultFormat();
+  let fn=top(cnt('w:ascii="([^"]+)"',doc));
+  if(!fn){const dd=/<w:docDefaults>[\s\S]*?<\/w:docDefaults>/.exec(sty);fn=dd&&(/w:ascii="([^"]+)"/.exec(dd[0])||[])[1]}
+  if(!fn)fn=(/<a:minorFont>\s*<a:latin typeface="([^"]+)"/.exec(th)||[])[1];
+  if(fn)F.font=pickFont(fn,SERIFRE.test(fn)?"serif":"sans");
+  const sz=cnt('<w:sz w:val="(\\d+)"',doc);
+  if(top(sz))F.fs=Math.min(12,Math.max(9,+top(sz)/2));
+  const mxs=Math.max(0,...Object.keys(sz).map(Number))/2;if(mxs)F.ns=Math.min(40,Math.max(18,mxs));
+  let acc=null,colSrc=doc;
+  // zijbalk: eerste tabel met twee cellen waarvan één gearceerd is
+  const tbl=/<w:tbl>[\s\S]*?<\/w:tbl>/.exec(doc),row=tbl&&/<w:tr[ >][\s\S]*?<\/w:tr>/.exec(tbl[0]);
+  if(row){const cells=row[0].match(/<w:tc>[\s\S]*?<\/w:tc>/g)||[];
+    if(cells.length===2){
+      const fills=cells.map(c=>{const pr=/<w:tcPr>([\s\S]*?)<\/w:tcPr>/.exec(c),f=pr&&/<w:shd [^>]*w:fill="([0-9A-Fa-f]{6})"/.exec(pr[1]);return f&&f[1].toUpperCase()!=="FFFFFF"?f[1]:null});
+      const ws=cells.map(c=>+((/<w:tcW [^>]*w:w="(\d+)"/.exec(c)||[])[1]||0));
+      const si=fills[0]&&!fills[1]?0:fills[1]&&!fills[0]?1:-1;
+      if(si>=0){F.side=si===0?"left":"right";F.sideBg="#"+fills[si];colSrc=cells[1-si];if(ws[0]&&ws[1])F.sw=Math.min(42,Math.max(24,Math.round(ws[si]/(ws[0]+ws[1])*100)))}}}
+  const colors=cnt('<w:color w:val="([0-9A-Fa-f]{6})"',colSrc),dark=cnt('<w:color w:val="([0-9A-Fa-f]{6})"',colSrc);
+  for(const k of Object.keys(colors)){const n=parseInt(k,16),r=n>>16,g=(n>>8)&255,b=n&255;if(Math.max(r,g,b)-Math.min(r,g,b)<30)delete colors[k];if(r+g+b>600)delete dark[k]}
+  acc=top(colors)||top(dark)||(F.side!=="none"?F.sideBg.slice(1):"222222");
+  const pPrs=doc.match(/<w:pPr>[\s\S]*?<\/w:pPr>/g)||[];
+  const shaded=pPrs.map(p=>(/<w:shd [^>]*w:fill="([0-9A-Fa-f]{6})"/.exec(p)||[])[1]).filter(f=>f&&f.toUpperCase()!=="FFFFFF");
+  const borders=(doc.match(/<w:pBdr>[\s\S]*?<\/w:pBdr>/g)||[]).filter(b=>/<w:bottom /.test(b)).length;
+  F.head=shaded.length>=2?"bar":borders>=2?"line":"plain";
+  if(shaded.length>=2&&!top(colors))acc=shaded[0];
+  F.acc=acc.startsWith("#")?acc:"#"+acc;
+  const paras=(doc.match(/<w:p[ >][\s\S]*?<\/w:p>/g)||[]).map(p=>({p,t:[...p.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join("").trim()})).filter(x=>x.t);
+  F.caps=/<w:caps[ \/>]/.test(doc)||paras.filter(x=>x.t.length>2&&x.t.length<30&&x.t===x.t.toUpperCase()&&/[A-Z]/.test(x.t)).length>=2;
+  if(paras[0]&&/<w:jc w:val="center"/.test(paras[0].p))F.align="center";
+  F._info=`lettertype: ${F.font}, zijbalk: ${F.side==="none"?"geen":F.side==="left"?"links":"rechts"}, kop: ${F.align==="center"?"gecentreerd":"links"}, kopstijl: ${F.head}`;
+  return F;
+}
+async function handleFormatFile(file){
+  const err=$("#fmterr");err.style.color="";err.textContent="Bezig met analyseren…";
+  try{
+    const n=file.name.toLowerCase();let F,ref="";
+    if(file.type.startsWith("image/")){const img=await loadImg(URL.createObjectURL(file));F=analyzeImage(img,img.naturalWidth,img.naturalHeight);ref=refThumb(img,img.naturalWidth,img.naturalHeight)}
+    else if(n.endsWith(".pdf")||file.type==="application/pdf")({F,ref}=await analyzePdf(file));
+    else if(n.endsWith(".docx"))F=await analyzeDocx(file);
+    else throw new Error("Dit bestandstype wordt niet ondersteund. Gebruik PNG, JPG, PDF of DOCX.");
+    F.name=file.name.replace(/\.[^.]+$/,"").slice(0,40)||"Mijn format";
+    err.textContent="";openEditor(F,ref,null)
+  }catch(e){console.error(e);err.style.color="#b42318";err.textContent="Analyseren mislukt: "+e.message}
+}
+
+/* ---------- eigen formats: editor ---------- */
+let ED=null;
+function openEditor(F,ref,id){
+  const info=F._info;ED={F:normF(F),ref,id,info};
+  $("#edtitle").textContent=id?"Format aanpassen":"Nieuw format";
+  $("#editor").classList.add("open");document.body.style.overflow="hidden";edRender();
+}
+function closeEditor(){ED=null;$("#editor").classList.remove("open");document.body.style.overflow=""}
+function edRender(){
+  $("#edbody").innerHTML=`<div class="edctl" id="edctl">${edCtl()}</div><div class="edprev">${ED.ref?`<div class="edref"><img src="${ED.ref}"><span>Jouw voorbeeld, ter vergelijking</span></div>`:""}<div class="edpaper" id="edpaper">${cvWrap(ED.F)}</div></div>`;
+}
+function edCtl(){
+  const F=ED.F;
+  const sel=(k,label,opts)=>`<div><label>${label}</label><select data-ed="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(F[k])===String(v)?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`;
+  const rng=(k,label,min,max,step,unit)=>`<div><label>${label} <small>${F[k]} ${unit}</small></label><input type="range" data-ed="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${F[k]}"></div>`;
+  const col=(k,label)=>`<div><label>${label}</label><input type="color" data-ed="${k}" value="${F[k]}" style="height:40px;padding:2px"></div>`;
+  const fonts=FONTLIST.includes(F.font)?FONTLIST:[F.font].concat(FONTLIST);
+  return `${ED.info?`<div class="hint">Herkend uit je upload: ${esc(ED.info)}. Controleer en pas aan waar nodig.${ED.ref&&!/lettertype/.test(ED.info)?" Het lettertype kan uit een afbeelding niet worden herkend: kies dat zelf.":""}</div>`:""}
+  <div><label>Naam van dit format</label><input data-ed="name" value="${esc(F.name)}" maxlength="40"></div>
+  <h3>Lettertype en kleur</h3>
+  ${sel("font","Lettertype",fonts.map(f=>[f,f]))}
+  ${col("acc","Accentkleur (naam, koppen)")}
+  ${rng("fs","Tekstgrootte",9,12,.5,"pt")}${rng("ns","Naamgrootte",18,40,1,"pt")}
+  <h3>Indeling</h3>
+  ${sel("side","Zijbalk",[["none","Geen zijbalk"],["left","Zijbalk links"],["right","Zijbalk rechts"]])}
+  ${F.side!=="none"?col("sideBg","Kleur zijbalk")+rng("sw","Breedte zijbalk",24,42,1,"%"):""}
+  ${sel("align","Uitlijning naam",[["left","Links"],["center","Gecentreerd"]])}
+  ${sel("head","Stijl van de koppen",[["line","Met lijn eronder"],["bar","Gekleurde balk"],["plain","Alleen tekst"]])}
+  <div><label class="check"><input type="checkbox" data-ed="caps" ${F.caps?"checked":""}> Koppen in hoofdletters</label></div>
+  ${sel("photo","Vorm pasfoto",[["round","Rond"],["rounded","Afgeronde hoeken"],["square","Vierkant"]])}
+  <h3>Volgorde van onderdelen</h3>
+  ${F.side!=="none"?`<p style="font-size:12px;color:var(--mute);margin:0 0 8px">Vaardigheden, Talen, Rijbewijs en Hobby's staan in de zijbalk; de volgorde geldt binnen elk deel.</p>`:""}
+  ${F.order.map((k,i)=>`<div class="ordrow" style="margin-bottom:5px"><span>${esc(TITLES[k])}</span><button data-eo="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button data-eo="down" data-k="${k}" ${i===F.order.length-1?"disabled":""}>↓</button></div>`).join("")}`;
+}
+function edInput(t){
+  const k=t.dataset.ed;if(!ED)return;
+  ED.F[k]=t.type==="checkbox"?t.checked:t.type==="range"?+t.value:t.value;
+  if(t.type==="range"){const sm=t.parentElement.querySelector("label small");if(sm)sm.textContent=t.value+" "+t.dataset.unit}
+  if(k==="side"){$("#edctl").innerHTML=edCtl()}
+  ED.F=Object.assign(normF(ED.F),{name:ED.F.name});
+  $("#edpaper").innerHTML=cvWrap(ED.F);
+}
+function edSave(){
+  const F=normF(ED.F);F.name=(ED.F.name||"").trim()||"Mijn format";
+  if(ED.id){const i=FORMATS.findIndex(f=>f.id===ED.id);if(i>=0)FORMATS[i]=Object.assign(F,{id:ED.id})}
+  else{F.id="c_"+Date.now().toString(36);FORMATS.push(F);ED.id=F.id}
+  saveFormats();S.tpl=ED.id;save();closeEditor();render();
+}
+
+/* ---------- eigen formats: Word-export ---------- */
+async function buildDocxCustom(F){
+  const d=window.docx,hx=c=>c.replace("#","").toUpperCase();
+  const fs=Math.round(F.fs*2),ns=Math.round(F.ns*2),acc=hx(F.acc),sideC=hx(F.sideBg);
+  const sideT=lumH(F.sideBg)>.6?"222222":"FFFFFF",accT=lumH(F.acc)>.6?"222222":"FFFFFF";
+  const hasSide=F.side!=="none",TOT=11906,sideW=Math.round(TOT*F.sw/100),mainW=TOT-sideW,MAINW=hasSide?mainW-960:9638;
+  const BS=d.BorderStyle.SINGLE,AL=F.align==="center"?d.AlignmentType.CENTER:d.AlignmentType.LEFT;
+  const run=(text,o={})=>new d.TextRun({text,font:F.font,size:fs,...o});
+  const txt=(s,o={},po={})=>new d.Paragraph({children:[run(s,o)],spacing:{after:60},...po});
+  const heading=(s,inSide)=>{
+    const p={children:[run(F.caps?s.toUpperCase():s,{bold:true,size:fs+1,color:inSide?sideT:F.head==="bar"?accT:acc,characterSpacing:F.caps?30:0})],spacing:{before:240,after:100},keepNext:true};
+    if(inSide)p.border={bottom:{style:BS,size:6,color:sideT,space:2}};
+    else if(F.head==="line")p.border={bottom:{style:BS,size:8,color:acc,space:2}};
+    else if(F.head==="bar")p.shading={type:d.ShadingType.CLEAR,fill:acc,color:"auto"};
+    return new d.Paragraph(p)};
+  const bullets=(arr,o)=>arr.length>1?arr.map(x=>new d.Paragraph({children:[run(x,o)],bullet:{level:0},spacing:{after:20}})):arr.map(x=>txt(x,o));
+  const el=(k,inSide)=>{const m=secData(k);if(!m)return[];const o=inSide?{color:sideT}:{},out=[heading(m.title,inSide)];
+    if(m.kind==="text")out.push(txt(m.text,o));
+    else if(m.kind==="entries")m.items.forEach(e=>{
+      out.push(new d.Paragraph({children:[run(e.title,{bold:true,size:fs+1}),run("\t"+e.when,{color:acc,size:fs-2})],tabStops:[{type:d.TabStopType.RIGHT,position:MAINW}],spacing:{before:100,after:20},keepNext:true}));
+      if(e.sub)out.push(txt(e.sub,{color:"666666",size:fs-2}));out.push(...bullets(e.bullets,o))});
+    else if(inSide)m.items.forEach(x=>out.push(txt("• "+x,o)));else out.push(txt(m.items.join("  •  ")));
+    return out};
+  let photo=null;
+  if(S.p.foto){const dim=await imgSize(S.p.foto);if(dim){const k=(hasSide?120:100)/Math.max(dim[0],dim[1]);
+    const bin=atob(S.p.foto.split(",")[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    photo=new d.ImageRun({data:bytes,type:"jpg",transformation:{width:Math.round(dim[0]*k),height:Math.round(dim[1]*k)}})}}
+  const mainKeys=hasSide?F.order.filter(k=>!SIDEKEYS.includes(k)):F.order,sideKeys=hasSide?F.order.filter(k=>SIDEKEYS.includes(k)):[];
+  const cl=contacts().concat(birth()?["geb. "+birth()]:[]);
+  const nameP=new d.Paragraph({children:[run(fullName(),{bold:true,size:ns,color:acc})],alignment:AL,spacing:{after:20}});
+  const roleP=S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:fs+4,color:acc})],alignment:AL,spacing:{after:80}})]:[];
+  let children,margin;
+  if(!hasSide){
+    margin={top:1134,bottom:1134,left:1134,right:1134};
+    children=[...(photo?[new d.Paragraph({children:[photo],alignment:AL,spacing:{after:100}})]:[]),nameP,...roleP,
+      new d.Paragraph({children:[run(cl.join("  •  "),{size:fs-2,color:"555555"})],alignment:AL,spacing:{before:60,after:120},border:{bottom:{style:BS,size:8,color:acc,space:6}}}),
+      ...mainKeys.flatMap(k=>el(k,false))];
+  }else{
+    margin={top:0,bottom:0,left:0,right:0};
+    const NONE={style:BS,size:0,color:"FFFFFF"},bd={top:NONE,bottom:NONE,left:NONE,right:NONE};
+    const side=[...(photo?[new d.Paragraph({children:[photo],alignment:d.AlignmentType.CENTER,spacing:{after:160}})]:[]),
+      heading("Contact",true),...cl.map(c=>txt(c,{color:sideT,size:fs-2})),...sideKeys.flatMap(k=>el(k,true))];
+    const main=[nameP,...roleP,...mainKeys.flatMap(k=>el(k,false))];
+    const sideCell=new d.TableCell({width:{size:sideW,type:d.WidthType.DXA},borders:bd,shading:{type:d.ShadingType.CLEAR,fill:sideC,color:"auto"},margins:{top:600,bottom:400,left:360,right:360},children:side});
+    const mainCell=new d.TableCell({width:{size:mainW,type:d.WidthType.DXA},borders:bd,margins:{top:600,bottom:400,left:480,right:480},children:main});
+    const left=F.side==="left";
+    const table=new d.Table({width:{size:TOT,type:d.WidthType.DXA},columnWidths:left?[sideW,mainW]:[mainW,sideW],
+      borders:{...bd,insideHorizontal:NONE,insideVertical:NONE},
+      rows:[new d.TableRow({height:{value:16700,rule:d.HeightRule.ATLEAST},children:left?[sideCell,mainCell]:[mainCell,sideCell]})]});
+    children=[table,new d.Paragraph({children:[new d.TextRun({text:"",size:2})],spacing:{before:0,after:0,line:20,lineRule:d.LineRuleType.EXACT}})];
+  }
+  return new d.Document({creator:fullName(),title:"CV "+fullName(),styles:{default:{document:{run:{font:F.font,size:fs}}}},
+    sections:[{properties:{page:{size:{width:TOT,height:16838},margin}},children}]});
 }
 
 /* ---------- app shell ---------- */
@@ -365,7 +725,13 @@ document.addEventListener("click",e=>{
   else if(t.dataset.go!==undefined&&+t.dataset.go<step)go(+t.dataset.go);
   else if(t.dataset.add){const a=t.dataset.add;S[a].push(a==="jobs"?{functie:"",bedrijf:"",plaats:"",van:"",tot:"",nu:false,taken:""}:a==="edu"?{opleiding:"",school:"",plaats:"",van:"",tot:"",nu:false,toelichting:""}:{taal:"",niveau:"Goed"});save();render()}
   else if(t.dataset.rm){S[t.dataset.rm].splice(+t.dataset.i,1);save();render()}
-  else if(t.closest("[data-tpl]")){S.tpl=+t.closest("[data-tpl]").dataset.tpl;save();render()}
+  else if(t.dataset.fedit){const f=getFormat(t.dataset.fedit);if(f)openEditor(JSON.parse(JSON.stringify(f)),"",f.id)}
+  else if(t.dataset.fdel){if(confirm("Dit format verwijderen?")){FORMATS=FORMATS.filter(f=>f.id!==t.dataset.fdel);if(S.tpl===t.dataset.fdel)S.tpl=1;saveFormats();save();render()}}
+  else if(t.id==="fmtnew")openEditor(defaultFormat(),"",null);
+  else if(t.id==="edsave"&&ED)edSave();
+  else if(t.id==="edcancel")closeEditor();
+  else if(t.dataset.eo&&ED){const o=ED.F.order,i=o.indexOf(t.dataset.k),j=i+(t.dataset.eo==="up"?-1:1);if(i>=0&&j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];$("#edctl").innerHTML=edCtl();$("#edpaper").innerHTML=cvWrap(ED.F)}}
+  else if(t.closest("[data-tpl]")){const v=t.closest("[data-tpl]").dataset.tpl;S.tpl=/^\d+$/.test(v)?+v:v;save();render()}
   else if(t.id==="fotoDel"){S.p.foto="";save();render()}
   else if(t.id==="dlword")downloadWord();
   else if(t.id==="chg")go(6);
@@ -374,6 +740,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
+  if(t.dataset.ed!==undefined){edInput(t);return}
   if(t.dataset.path){set(t.dataset.path,t.value);save()}
   else if(t.dataset.list){
     const it=S[t.dataset.list][+t.dataset.i];
@@ -382,6 +749,7 @@ document.addEventListener("input",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  if(e.target.id==="fmtfile"&&e.target.files[0]){handleFormatFile(e.target.files[0]);e.target.value="";return}
   if(e.target.id!=="foto"||!e.target.files[0])return;
   const r=new FileReader();
   r.onload=()=>{const img=new Image();img.onload=()=>{
