@@ -156,10 +156,31 @@ button.btn.sm{padding:5px 10px;font-size:13px}
   .t2 aside{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .t3 .chips span,.t3 .tl .row:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+header.app .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+header.app .who button{font-size:13px;padding:6px 10px}
+#savestat{min-width:90px;text-align:right}
+#savestat.bad{color:#b42318;font-weight:600}
+body.locked main,body.locked #editor{display:none}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+body.locked #login{display:flex}
+#login form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:360px}
+#login h2{margin:0 0 4px;font-size:20px}
+#login p{margin:0 0 18px;color:var(--mute);font-size:14px}
+#login .f{margin-bottom:14px}
+#login button{width:100%}
+@media print{#login,header.app .who{display:none}}
 </style>
 </head>
-<body>
-<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span></header>
+<body class="locked">
+<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span><div class="who" id="who" hidden><span id="savestat"></span><span id="whoname"></span><button class="btn" id="logout" type="button">Uitloggen</button></div></header>
+<div id="login"><form id="loginform">
+  <h2>Inloggen</h2><p>Log in om verder te werken aan je cv.</p>
+  <div class="f"><label for="lu">Gebruikersnaam</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" required></div>
+  <div class="f"><label for="lp">Wachtwoord</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="loginerr"></div>
+  <button class="btn primary" type="submit" id="loginbtn">Inloggen</button>
+</form></div>
 <main>
   <div class="steps" id="steps"></div>
   <div class="card" id="stage"></div>
@@ -178,9 +199,71 @@ const empty=()=>({
   extra:{rijbewijs:"",hobbys:"",referenties:"",cursussen:""},
   tpl:1
 });
-let S=load(), step=0;
-function load(){try{const d=JSON.parse(localStorage.getItem("cvdata"));if(d){return Object.assign(empty(),d)}}catch(e){}return empty()}
-function save(){try{localStorage.setItem("cvdata",JSON.stringify(S))}catch(e){}}
+let S=empty(), step=0;
+/* ---------- opslag op de server (per gebruiker) ---------- */
+let USER=null, dirty=false, saving=false, timer=null;
+function setStatus(t,bad){const e=$("#savestat");if(e){e.textContent=t;e.classList.toggle("bad",!!bad)}}
+function save(){dirty=true;setStatus("Wijzigingen…");clearTimeout(timer);timer=setTimeout(push,800)}
+async function push(){
+  clearTimeout(timer);
+  if(!USER||!dirty)return;
+  if(saving){timer=setTimeout(push,400);return}
+  saving=true;dirty=false;setStatus("Opslaan…");
+  try{
+    const r=await fetch("/api/data",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({cv:S,formats:FORMATS})});
+    if(r.status===401){dirty=true;showLogin("Je sessie is verlopen. Log opnieuw in; je wijzigingen worden dan alsnog bewaard.");return}
+    if(!r.ok)throw new Error(r.status);
+    if(!dirty)setStatus("Opgeslagen ✓");
+  }catch(e){dirty=true;setStatus("Opslaan mislukt, opnieuw proberen…",true);clearTimeout(timer);timer=setTimeout(push,5000)}
+  finally{saving=false}
+}
+function showLogin(msg){document.body.classList.add("locked");$("#loginerr").textContent=msg||"";$("#lp").value="";setTimeout(()=>($("#lu").value?$("#lp"):$("#lu")).focus(),0)}
+async function loadData(){
+  let j;
+  try{
+    const r=await fetch("/api/data");
+    if(r.status===401){showLogin();return}
+    if(!r.ok)throw new Error(r.status);
+    j=await r.json();
+  }catch(e){showLogin("De server is niet bereikbaar. Probeer het later opnieuw.");return}
+  USER=j.gebruiker;dirty=false;
+  if(j.data){S=Object.assign(empty(),j.data.cv);FORMATS=parseFormats(j.data.formats)}
+  else{S=empty();FORMATS=[];await migrateLocal()}
+  step=0;$("#whoname").textContent=USER;$("#who").hidden=false;setStatus("");
+  document.body.classList.remove("locked");render();
+}
+/* Gegevens uit eerdere versies (alleen in deze browser) eenmalig overnemen */
+async function migrateLocal(){
+  let cv=null,fm=null;
+  try{cv=JSON.parse(localStorage.getItem("cvdata"));fm=JSON.parse(localStorage.getItem("cvformats"))}catch(e){}
+  if(!cv&&!(Array.isArray(fm)&&fm.length))return;
+  if(!confirm("Er staan cv-gegevens in deze browser van vóór het inloggen. Wil je die overnemen in het account '"+USER+"'?"))return;
+  if(cv)S=Object.assign(empty(),cv);
+  FORMATS=parseFormats(fm);
+  dirty=true;await push();
+  if(!dirty){try{localStorage.removeItem("cvdata");localStorage.removeItem("cvformats")}catch(e){}}
+}
+async function doLogin(e){
+  e.preventDefault();
+  const b=$("#loginbtn");b.disabled=true;$("#loginerr").textContent="";
+  try{
+    const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({gebruiker:$("#lu").value,wachtwoord:$("#lp").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){$("#loginerr").textContent=j.fout||"Inloggen mislukt.";$("#lp").value=""}
+    else if(dirty&&USER===j.gebruiker){document.body.classList.remove("locked");$("#lp").value="";push()}
+    else{USER=null;dirty=false;$("#lp").value="";await loadData()}
+  }catch(err){$("#loginerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+async function doLogout(){
+  await push();
+  if(dirty&&!confirm("Je laatste wijzigingen zijn nog niet opgeslagen. Toch uitloggen?"))return;
+  try{await fetch("/api/logout",{method:"POST"})}catch(e){}
+  USER=null;dirty=false;S=empty();FORMATS=[];$("#who").hidden=true;$("#lu").value="";showLogin();
+}
+document.addEventListener("submit",e=>{if(e.target.id==="loginform")doLogin(e)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push()});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);
 
@@ -431,9 +514,9 @@ function normF(f){
   delete o._info;
   return o;
 }
-let FORMATS=loadFormats();
-function loadFormats(){try{const a=JSON.parse(localStorage.getItem("cvformats"));if(Array.isArray(a))return a.filter(x=>x&&typeof x.id==="string").map(x=>Object.assign(normF(x),{id:x.id}))}catch(e){}return[]}
-function saveFormats(){try{localStorage.setItem("cvformats",JSON.stringify(FORMATS))}catch(e){alert("Het format opslaan is mislukt (browseropslag vol of geblokkeerd).")}}
+let FORMATS=[];
+function parseFormats(a){return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string").map(x=>Object.assign(normF(x),{id:x.id})):[]}
+function saveFormats(){save()}
 const getFormat=id=>FORMATS.find(f=>f.id===id);
 
 /* ---------- eigen formats: inhoud + HTML ---------- */
@@ -720,7 +803,8 @@ function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));render()}
 
 document.addEventListener("click",e=>{
   const t=e.target;
-  if(t.id==="next"){const m=validate();if(m){$("#err").textContent=m;return}go(step+1)}
+  if(t.id==="logout")doLogout();
+  else if(t.id==="next"){const m=validate();if(m){$("#err").textContent=m;return}go(step+1)}
   else if(t.id==="prev")go(step-1);
   else if(t.dataset.go!==undefined&&+t.dataset.go<step)go(+t.dataset.go);
   else if(t.dataset.add){const a=t.dataset.add;S[a].push(a==="jobs"?{functie:"",bedrijf:"",plaats:"",van:"",tot:"",nu:false,taken:""}:a==="edu"?{opleiding:"",school:"",plaats:"",van:"",tot:"",nu:false,toelichting:""}:{taal:"",niveau:"Goed"});save();render()}
@@ -758,7 +842,7 @@ document.addEventListener("change",e=>{
     S.p.foto=c.toDataURL("image/jpeg",.85);save();render()};img.src=r.result};
   r.readAsDataURL(e.target.files[0]);
 });
-render();
+loadData();
 </script>
 </body>
 </html>
