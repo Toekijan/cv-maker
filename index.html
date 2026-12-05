@@ -28,6 +28,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 input:focus,textarea:focus,select:focus{outline:2px solid #b9c8fb;border-color:var(--brand)}
 textarea{min-height:90px;resize:vertical}
 .item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:#fafbfd;position:relative}
+.item .mv{position:absolute;top:8px;right:96px;display:flex;gap:4px}.item .mv button{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:1px 8px}.item .mv button:disabled{opacity:.35;cursor:default}
 .item .rm{position:absolute;top:10px;right:10px;background:none;border:0;color:#b42318;cursor:pointer;font-size:13px}
 .check{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px}
 .check input{width:auto}
@@ -421,7 +422,7 @@ ${inp("LinkedIn / website","p.linkedin",{full:1,hint:"(optioneel)",ph:"linkedin.
 <div class="grid">${area("Jouw profieltekst","profiel",{ph:"Schrijf hier je korte profiel…"})}</div>`,
 
 ()=>`<h2>Werkervaring</h2><p class="lead">Begin met je meest recente baan. Ook stages, bijbanen en vrijwilligerswerk tellen mee.</p>
-${S.jobs.map((j,i)=>`<div class="item"><button class="rm" data-rm="jobs" data-i="${i}">Verwijderen</button><div class="grid">
+${S.jobs.map((j,i)=>`<div class="item"><span class="mv"><button type="button" data-mv="up" data-l="jobs" data-i="${i}" title="Omhoog" ${i===0?"disabled":""}>↑</button><button type="button" data-mv="down" data-l="jobs" data-i="${i}" title="Omlaag" ${i===S.jobs.length-1?"disabled":""}>↓</button></span><button class="rm" data-rm="jobs" data-i="${i}">Verwijderen</button><div class="grid">
 ${listInp("jobs",i,"functie","Functie *")}${listInp("jobs",i,"bedrijf","Werkgever *")}
 ${listInp("jobs",i,"plaats","Plaats")}<div></div>
 ${listInp("jobs",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="jobs" data-i="${i}" data-k="tot" type="month" value="${esc(j.tot)}" ${j.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="jobs" data-i="${i}" data-k="nu" ${j.nu?"checked":""}> Ik werk hier nog</label></div>
@@ -430,7 +431,7 @@ ${listArea("jobs",i,"taken","Taken en resultaten",{hint:"(één per regel)",ph:"
 <button class="add" data-add="jobs">+ Werkervaring toevoegen</button>`,
 
 ()=>`<h2>Opleidingen</h2><p class="lead">Je opleidingen, meest recente eerst.</p>
-${S.edu.map((e,i)=>`<div class="item"><button class="rm" data-rm="edu" data-i="${i}">Verwijderen</button><div class="grid">
+${S.edu.map((e,i)=>`<div class="item"><span class="mv"><button type="button" data-mv="up" data-l="edu" data-i="${i}" title="Omhoog" ${i===0?"disabled":""}>↑</button><button type="button" data-mv="down" data-l="edu" data-i="${i}" title="Omlaag" ${i===S.edu.length-1?"disabled":""}>↓</button></span><button class="rm" data-rm="edu" data-i="${i}">Verwijderen</button><div class="grid">
 ${listInp("edu",i,"opleiding","Opleiding *",{ph:"bijv. HBO Bedrijfskunde"})}${listInp("edu",i,"school","School / instelling *")}
 ${listInp("edu",i,"plaats","Plaats")}<div></div>
 ${listInp("edu",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="edu" data-i="${i}" data-k="tot" type="month" value="${esc(e.tot)}" ${e.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="edu" data-i="${i}" data-k="nu" ${e.nu?"checked":""}> Ik volg deze opleiding nog</label></div>
@@ -475,7 +476,9 @@ function orderRows(){
   return vis.map((k,i)=>`<div class="ordrow"><span>${esc(TITLES[k])}${SIDEKEYS.includes(k)&&(S.tpl===2||(getFormat(S.tpl)||{}).side&&getFormat(S.tpl).side!=="none")?' <small style="color:var(--mute)">(zijbalk)</small>':""}</span><button type="button" data-so="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button type="button" data-so="down" data-k="${k}" ${i===vis.length-1?"disabled":""}>↓</button></div>`).join("");
 }
 function orderPanel(){
-  return `<details class="no-print ordpanel"><summary>Volgorde van onderdelen aanpassen</summary><p class="hint" style="margin:10px 0">Verplaats een onderdeel met de pijltjes. Het cv hieronder past meteen mee, ook in de Word-download. Bij een opmaak met zijbalk staan Vaardigheden, Talen, Rijbewijs en Hobby's in de zijbalk; de volgorde geldt dan binnen elk deel.</p><div id="ordlist">${orderRows()}</div></details>`;
+  return `<details class="no-print ordpanel"><summary>Volgorde van onderdelen aanpassen</summary><p class="hint" style="margin:10px 0">Verplaats een onderdeel met de pijltjes. Het cv hieronder past meteen mee, ook in de Word-download. Bij een opmaak met zijbalk staan Vaardigheden, Talen, Rijbewijs en Hobby's in de zijbalk; de volgorde geldt dan binnen elk deel.</p><div id="ordlist">${orderRows()}</div>
+  <div style="margin-top:12px"><label for="sortsel" style="font-weight:600">Volgorde binnen Werkervaring en Opleidingen</label><select id="sortsel" style="margin-top:4px">${SORTS.map(o=>`<option value="${o[0]}" ${(S.sort||"eigen")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
+  <small style="color:var(--mute)">Sorteren gaat op de datums. Een lopende functie of opleiding ("tot heden") telt als de nieuwste. Kies "Zoals ik ze heb ingevoerd" om zelf de volgorde te bepalen met de pijltjes bij Werkervaring en Opleidingen.</small></div></details>`;
 }
 function moveSection(k,dir){
   const o=ord(),vis=o.filter(filled),i=vis.indexOf(k),j=i+dir;
@@ -495,7 +498,14 @@ function addr(){return [S.p.adres,[S.p.postcode,S.p.plaats].filter(Boolean).join
 function birth(){if(!S.p.geboorte)return"";const[y,m,d]=S.p.geboorte.split("-");return `${+d}-${+m}-${y}`}
 function jobBody(j){const t=lines(j.taken);if(!t.length)return"";return t.length===1?`<p>${esc(t[0])}</p>`:`<ul>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
 function contacts(){return [S.p.email,S.p.tel,addr(),S.p.linkedin].filter(Boolean)}
-const jobs=()=>S.jobs.filter(j=>j.functie||j.bedrijf), edus=()=>S.edu.filter(e=>e.opleiding||e.school);
+const SORTS=[["eigen","Zoals ik ze heb ingevoerd"],["nieuw","Nieuwste eerst (omgekeerd chronologisch)"],["oud","Oudste eerst (chronologisch)"]];
+function sortE(a){
+  const m=S.sort;if(m!=="nieuw"&&m!=="oud")return a;
+  const end=x=>x.nu?"9999-99":(x.tot||x.van||""),st=x=>x.van||"";
+  const cmp=(x,y)=>end(x)<end(y)?-1:end(x)>end(y)?1:st(x)<st(y)?-1:st(x)>st(y)?1:0;
+  return a.map((x,i)=>[x,i]).sort((p,q)=>(m==="nieuw"?-1:1)*cmp(p[0],q[0])||p[1]-q[1]).map(x=>x[0]);
+}
+const jobs=()=>sortE(S.jobs.filter(j=>j.functie||j.bedrijf)), edus=()=>sortE(S.edu.filter(e=>e.opleiding||e.school));
 
 function renderCV(t){if(typeof t==="string"){const F=getFormat(t);if(F)return cvWrap(F);t=1}return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
 
@@ -966,6 +976,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="fmtnew")openEditor(defaultFormat(),"",null);
   else if(t.id==="edsave"&&ED)edSave();
   else if(t.id==="edcancel")closeEditor();
+  else if(t.dataset.mv){const a=S[t.dataset.l],i=+t.dataset.i,j=i+(t.dataset.mv==="up"?-1:1);if(a&&j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];S.sort="eigen";save();render()}}
   else if(t.dataset.so){moveSection(t.dataset.k,t.dataset.so==="up"?-1:1)}
   else if(t.closest("[data-tpl]")){const v=t.closest("[data-tpl]").dataset.tpl;S.tpl=/^\d+$/.test(v)?+v:v;save();render()}
   else if(t.id==="fotoDel"){S.p.foto="";save();render()}
@@ -985,6 +996,7 @@ document.addEventListener("input",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  if(e.target.id==="sortsel"){S.sort=e.target.value;save();const pp=document.querySelector(".paper");if(pp)pp.innerHTML=renderCV(S.tpl);return}
   if(e.target.id==="fmtfile"&&e.target.files[0]){handleFormatFile(e.target.files[0]);e.target.value="";return}
   if(e.target.id!=="foto"||!e.target.files[0])return;
   const r=new FileReader();
