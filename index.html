@@ -169,20 +169,58 @@ body.locked #login{display:flex}
 #login p{margin:0 0 18px;color:var(--mute);font-size:14px}
 #login .f{margin-bottom:14px}
 #login button{width:100%}
+#login .alt{margin:14px 0 0;text-align:center;font-size:13px}
+#login .alt a,#login .lnk{color:var(--accent,#2563eb);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit;width:auto}
+#login form[hidden],#login #adminbox[hidden]{display:none}
+#login #adminbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+#adminbox table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+#adminbox th,#adminbox td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#adminbox td button{width:auto;font-size:12px;padding:4px 8px;margin-right:4px}
+#adminbox .tmp{background:#eefbe7;border:1px solid #9bd37a;border-radius:8px;padding:10px;margin:10px 0;font-size:14px}
+#adminbox code{font-size:15px;font-weight:700;user-select:all}
 @media print{#login,header.app .who{display:none}}
 .warn{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#fff4e5;border:1px solid #f5c26b;color:#7a4b00;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 @media print{.warn{display:none}}
 </style>
 </head>
 <body class="locked">
-<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span><div class="who" id="who" hidden><span id="savestat"></span><span id="whoname"></span><button class="btn" id="logout" type="button">Uitloggen</button></div></header>
-<div id="login"><form id="loginform">
+<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span><div class="who" id="who" hidden><span id="savestat"></span><span id="whoname"></span><button class="btn" id="chpw" type="button">Wachtwoord wijzigen</button><button class="btn" id="logout" type="button">Uitloggen</button></div></header>
+<div id="login">
+<form id="loginform">
   <h2>Inloggen</h2><p>Log in om verder te werken aan je cv.</p>
   <div class="f"><label for="lu">Gebruikersnaam</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" required></div>
   <div class="f"><label for="lp">Wachtwoord</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
   <div class="err" id="loginerr"></div>
   <button class="btn primary" type="submit" id="loginbtn">Inloggen</button>
-</form></div>
+  <p class="alt">Nog geen account? <a id="torg">Account maken</a></p>
+</form>
+<form id="regform" hidden>
+  <h2>Account maken</h2><p>Kies zelf een gebruikersnaam en wachtwoord. De uitnodigingscode krijg je van de beheerder.</p>
+  <div class="f"><label for="ru">Gebruikersnaam (3-30 tekens: letters, cijfers, . - _)</label><input id="ru" autocomplete="username" autocapitalize="none" required></div>
+  <div class="f"><label for="rp">Wachtwoord (minstens 10 tekens)</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="f"><label for="rp2">Wachtwoord nog een keer</label><input id="rp2" type="password" autocomplete="new-password" required></div>
+  <div class="f"><label for="rc">Uitnodigingscode</label><input id="rc" autocomplete="off" required></div>
+  <div class="err" id="regerr"></div>
+  <button class="btn primary" type="submit" id="regbtn">Account maken</button>
+  <p class="alt"><a id="tolog">Terug naar inloggen</a></p>
+</form>
+<form id="pwform" hidden>
+  <h2 id="pwtitle">Nieuw wachtwoord kiezen</h2><p id="pwtxt">Kies een eigen wachtwoord (minstens 10 tekens).</p>
+  <div class="f" id="pwoldf"><label for="po">Huidig wachtwoord</label><input id="po" type="password" autocomplete="current-password" required></div>
+  <div class="f"><label for="pn">Nieuw wachtwoord</label><input id="pn" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="f"><label for="pn2">Nieuw wachtwoord nog een keer</label><input id="pn2" type="password" autocomplete="new-password" required></div>
+  <div class="err" id="pwerr"></div>
+  <button class="btn primary" type="submit" id="pwbtn">Opslaan</button>
+  <p class="alt" id="pwcancelp"><a id="pwcancel">Annuleren</a></p>
+</form>
+<div id="adminbox" hidden>
+  <h2>Beheer</h2><p>Alle accounts. Wachtwoorden zijn versleuteld en voor niemand leesbaar; bij vergeten wachtwoord maak je een tijdelijk wachtwoord aan.</p>
+  <div id="admtmp"></div>
+  <div class="err" id="adminerr"></div>
+  <table><thead><tr><th>Gebruikersnaam</th><th>Aangemaakt</th><th></th></tr></thead><tbody id="admrows"></tbody></table>
+  <button class="btn" id="admout" type="button">Uitloggen</button>
+</div>
+</div>
 <main>
   <div class="steps" id="steps"></div>
   <div class="card" id="stage"></div>
@@ -219,7 +257,19 @@ async function push(){
   }catch(e){dirty=true;setStatus("Opslaan mislukt, opnieuw proberen…",true);clearTimeout(timer);timer=setTimeout(push,5000)}
   finally{saving=false}
 }
-function showLogin(msg){document.body.classList.add("locked");$("#loginerr").textContent=msg||"";$("#lp").value="";setTimeout(()=>($("#lu").value?$("#lp"):$("#lu")).focus(),0)}
+function mode(m){
+  for(const [id,k] of [["#loginform","login"],["#regform","reg"],["#pwform","pw"],["#adminbox","admin"]])$(id).hidden=m!==k;
+}
+function showLogin(msg){document.body.classList.add("locked");mode("login");$("#loginerr").textContent=msg||"";$("#lp").value="";setTimeout(()=>($("#lu").value?$("#lp"):$("#lu")).focus(),0)}
+let PWFORCED=false;
+function showPw(forced,oud){
+  PWFORCED=forced;document.body.classList.add("locked");mode("pw");
+  $("#pwtitle").textContent=forced?"Kies een nieuw wachtwoord":"Wachtwoord wijzigen";
+  $("#pwtxt").textContent=forced?"Je wachtwoord is door de beheerder gereset. Kies nu een eigen wachtwoord (minstens 10 tekens).":"Kies een nieuw wachtwoord (minstens 10 tekens).";
+  $("#po").value=oud||"";$("#pwoldf").hidden=!!oud;$("#pwcancelp").hidden=forced;
+  $("#pn").value="";$("#pn2").value="";$("#pwerr").textContent="";
+  setTimeout(()=>(oud?$("#pn"):$("#po")).focus(),0);
+}
 async function loadData(){
   let j;
   try{
@@ -227,8 +277,10 @@ async function loadData(){
     if(r.status===401){showLogin();return}
     if(!r.ok)throw new Error(r.status);
     j=await r.json();
+    if(j.beheer){await openAdmin();return}
   }catch(e){showLogin("De server is niet bereikbaar. Probeer het later opnieuw.");return}
   USER=j.gebruiker;dirty=false;
+  if(j.wijzigen){showPw(true,"");return}
   if(j.data){S=Object.assign(empty(),j.data.cv);FORMATS=parseFormats(j.data.formats)}
   else{S=empty();FORMATS=[];await migrateLocal()}
   step=0;$("#whoname").textContent=USER;$("#who").hidden=false;setStatus("");
@@ -245,25 +297,94 @@ async function migrateLocal(){
   dirty=true;await push();
   if(!dirty){try{localStorage.removeItem("cvdata");localStorage.removeItem("cvformats")}catch(e){}}
 }
+async function authCall(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  return{ok:r.ok,j:await r.json().catch(()=>({}))};
+}
+async function afterAuth(j,pw){
+  if(j.beheer){await openAdmin();return}
+  if(j.wijzigen){USER=j.gebruiker;showPw(true,pw);return}
+  if(dirty&&USER===j.gebruiker){document.body.classList.remove("locked");push()}
+  else{USER=null;dirty=false;await loadData()}
+}
 async function doLogin(e){
   e.preventDefault();
   const b=$("#loginbtn");b.disabled=true;$("#loginerr").textContent="";
+  const pw=$("#lp").value;
   try{
-    const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({gebruiker:$("#lu").value,wachtwoord:$("#lp").value})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){$("#loginerr").textContent=j.fout||"Inloggen mislukt.";$("#lp").value=""}
-    else if(dirty&&USER===j.gebruiker){document.body.classList.remove("locked");$("#lp").value="";push()}
-    else{USER=null;dirty=false;$("#lp").value="";await loadData()}
+    const{ok,j}=await authCall("/api/login",{gebruiker:$("#lu").value,wachtwoord:pw});
+    $("#lp").value="";
+    if(!ok)$("#loginerr").textContent=j.fout||"Inloggen mislukt.";
+    else await afterAuth(j,pw);
   }catch(err){$("#loginerr").textContent="De server is niet bereikbaar."}
   b.disabled=false;
 }
+async function doRegister(e){
+  e.preventDefault();
+  $("#regerr").textContent="";
+  if($("#rp").value!==$("#rp2").value){$("#regerr").textContent="De twee wachtwoorden zijn niet gelijk.";return}
+  const b=$("#regbtn");b.disabled=true;
+  try{
+    const{ok,j}=await authCall("/api/registreer",{gebruiker:$("#ru").value,wachtwoord:$("#rp").value,code:$("#rc").value});
+    if(!ok)$("#regerr").textContent=j.fout||"Account maken mislukt.";
+    else{$("#rp").value=$("#rp2").value="";USER=null;dirty=false;await loadData()}
+  }catch(err){$("#regerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+async function doPw(e){
+  e.preventDefault();
+  $("#pwerr").textContent="";
+  if($("#pn").value!==$("#pn2").value){$("#pwerr").textContent="De twee wachtwoorden zijn niet gelijk.";return}
+  const b=$("#pwbtn");b.disabled=true;
+  try{
+    const{ok,j}=await authCall("/api/wachtwoord",{oud:$("#po").value,nieuw:$("#pn").value});
+    if(!ok)$("#pwerr").textContent=j.fout||"Wijzigen mislukt.";
+    else{$("#po").value=$("#pn").value=$("#pn2").value="";
+      if(PWFORCED){USER=null;dirty=false;await loadData()}else{document.body.classList.remove("locked");mode("login");alert("Wachtwoord gewijzigd.")}}
+  }catch(err){$("#pwerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+/* ---------- beheer ---------- */
+async function openAdmin(){
+  document.body.classList.add("locked");mode("admin");$("#admtmp").innerHTML="";$("#adminerr").textContent="";
+  try{
+    const r=await fetch("/api/beheer/gebruikers");
+    if(!r.ok)throw new Error(r.status);
+    const{gebruikers}=await r.json();
+    $("#admrows").innerHTML=gebruikers.length?gebruikers.map(g=>`<tr><td>${esc(g.naam)}${g.wijzigen?" <small>(tijdelijk wachtwoord)</small>":""}</td><td>${g.aangemaakt?esc(new Date(g.aangemaakt).toLocaleDateString("nl-NL")):""}</td><td><button class="btn" data-reset="${esc(g.naam)}">Wachtwoord resetten</button><button class="btn" data-del="${esc(g.naam)}">Verwijderen</button></td></tr>`).join(""):'<tr><td colspan="3">Nog geen accounts.</td></tr>';
+  }catch(e){$("#adminerr").textContent="Laden mislukt."}
+}
+async function admAction(url,body){
+  const{ok,j}=await authCall(url,body);
+  if(!ok){$("#adminerr").textContent=j.fout||"Mislukt.";return null}
+  return j;
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.id==="torg"){mode("reg");$("#regerr").textContent="";$("#ru").focus()}
+  else if(t.id==="tolog"){mode("login")}
+  else if(t.id==="pwcancel"){document.body.classList.remove("locked");mode("login")}
+  else if(t.id==="chpw"){await push();showPw(false,"")}
+  else if(t.id==="admout"){try{await fetch("/api/logout",{method:"POST"})}catch(x){}showLogin()}
+  else if(t.dataset.reset){
+    const n=t.dataset.reset;if(!confirm("Wachtwoord van '"+n+"' resetten? Het oude wachtwoord werkt dan niet meer."))return;
+    const j=await admAction("/api/beheer/reset",{gebruiker:n});
+    if(j)$("#admtmp").innerHTML=`<div class="tmp">Tijdelijk wachtwoord voor <b>${esc(n)}</b>: <code>${esc(j.tijdelijk)}</code><br><small>Geef dit door aan de gebruiker. Die kiest bij het inloggen een eigen wachtwoord. Dit wordt maar één keer getoond.</small></div>`;
+    await openAdminRowsOnly();
+  }else if(t.dataset.del){
+    const n=t.dataset.del;if(!confirm("Account '"+n+"' verwijderen?"))return;
+    const ook=confirm("Ook de opgeslagen cv-gegevens van '"+n+"' wissen?\n\nOK = ja, alles wissen (kan niet ongedaan)\nAnnuleren = alleen het account verwijderen");
+    if(await admAction("/api/beheer/verwijder",{gebruiker:n,ookGegevens:ook}))await openAdminRowsOnly();
+  }
+});
+async function openAdminRowsOnly(){const t=$("#admtmp").innerHTML;await openAdmin();$("#admtmp").innerHTML=t}
 async function doLogout(){
   await push();
   if(dirty&&!confirm("Je laatste wijzigingen zijn nog niet opgeslagen. Toch uitloggen?"))return;
   try{await fetch("/api/logout",{method:"POST"})}catch(e){}
   USER=null;dirty=false;S=empty();FORMATS=[];$("#who").hidden=true;$("#lu").value="";showLogin();
 }
-document.addEventListener("submit",e=>{if(e.target.id==="loginform")doLogin(e)});
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="loginform")doLogin(e);else if(id==="regform")doRegister(e);else if(id==="pwform")doPw(e)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push()});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

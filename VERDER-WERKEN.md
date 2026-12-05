@@ -1,29 +1,26 @@
-# CV Maker: waar we gebleven zijn (3 december 2026)
+# CV Maker: waar we gebleven zijn (5 december 2026)
 
 ## Klaar
 - Cv-gegevens en eigen formats worden per gebruiker op de server bewaard (Netlify Function `netlify/functions/api.mjs` + Netlify Blobs).
-- Inloggen met gebruikersnaam en wachtwoord. Er is geen registratiescherm: alleen accounts in `CV_USERS` kunnen inloggen.
-- Vrij tussen de stappen springen via de stappenbalk, met een waarschuwing op "Jouw cv" als naam of e-mailadres ontbreekt.
-- Alles staat gecommit en gepusht op GitHub in de branch `ontwikkeling` (2 commits voor op `main`).
-  Repo: https://github.com/Toekijan/cv-maker
+- Gebruikers maken zelf een account (gebruikersnaam + wachtwoord) met een uitnodigingscode. Geen limiet op het aantal accounts.
+- Beheerpagina (inloggen als `beheer`): alle gebruikersnamen zien, wachtwoord resetten (tijdelijk wachtwoord, gebruiker kiest daarna een eigen), account verwijderen.
+- Gebruikers kunnen zelf hun wachtwoord wijzigen.
+- Vrij tussen de stappen springen, met een waarschuwing op "Jouw cv" als naam of e-mailadres ontbreekt.
+- Lokaal getest (API en schermen). Repo: https://github.com/Toekijan/cv-maker
 
 ## Nog te doen (in deze volgorde)
-1. **Accounts maken** (max. 5 personen). Kies eerst de gebruikersnamen en typ dan in Claude Code:
-   `! node scripts/maak-gebruikers.mjs naam1 naam2 naam3 naam4 naam5`
-   Het script vraagt per naam een wachtwoord (min. 10 tekens) en print `CV_USERS=...` en `SESSION_SECRET=...`.
-   Schrijf de wachtwoorden zelf op: ze zijn daarna niet meer terug te zien.
-2. **Merge** `ontwikkeling` naar `main` (via een pull request op GitHub).
-3. **Netlify**: site importeren vanuit de GitHub-repo (de instellingen staan in `netlify.toml`).
-4. In Netlify bij Site configuration > Environment variables: `CV_USERS` (alleen de JSON-waarde vanaf `{`) en `SESSION_SECRET` toevoegen.
-5. Opnieuw deployen (Deploys > Trigger deploy), inloggen en testen, daarna de link met gebruikersnaam en wachtwoord delen.
-
-Optioneel: een harde limiet van 5 accounts in `scripts/maak-gebruikers.mjs`.
+1. **Merge** `ontwikkeling` naar `main` (via een pull request op GitHub).
+2. **Netlify**: site importeren vanuit de GitHub-repo (de instellingen staan in `netlify.toml`).
+3. Bij Site configuration > Environment variables toevoegen: `SESSION_SECRET` (lange willekeurige tekst),
+   `INVITE_CODE` (code die je met gebruikers deelt) en `ADMIN_PASSWORD` (jouw beheerwachtwoord).
+4. Deployen, inloggen als `beheer`, een testaccount maken, daarna de link plus uitnodigingscode delen.
 
 ## Lokaal testen
 `npx netlify-cli dev --offline --port 8888` in deze map, daarna http://localhost:8888
-Testaccounts staan in `.env` (staat niet in git): `test1` / `testwachtwoord1` en `test2` / `testwachtwoord2`.
+Variabelen staan in `.env` (staat niet in git): uitnodigingscode `testcode123`, beheer = `beheer` / `beheerwachtwoord1`.
 
 ## Goed om te weten
-- Wachtwoord wijzigen of iemand toevoegen of intrekken: stap 1 opnieuw doen en `CV_USERS` in Netlify vervangen.
-- Een nieuwe `SESSION_SECRET` logt iedereen uit.
+- Een nieuwe `SESSION_SECRET` logt iedereen uit. Een reset door de beheerder logt alleen die gebruiker uit.
 - Twee apparaten tegelijk met hetzelfde account: de laatste opslag wint.
+- Wachtwoorden zijn niet leesbaar, ook niet voor de beheerder: alleen resetten kan.
+- Er is nog geen rem op het aantal registratiepogingen per IP; de uitnodigingscode beschermt tegen vreemden.
