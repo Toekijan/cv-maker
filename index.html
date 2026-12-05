@@ -97,7 +97,7 @@ button.add{background:none;border:1.5px dashed var(--brand);color:var(--brand);p
 .t3 .chips span{background:#e6f6f1;color:#0b6b54;padding:2px 10px;border-radius:99px;font-size:9.5pt}
 
 /* ===== Eigen formats ===== */
-.tc{font-family:var(--font);font-size:var(--fs);color:#222}
+.tc{font-family:var(--font);font-size:var(--fs);color:var(--txt,#222)}
 .tc.s0 .mainc{padding:16mm 18mm}
 .tc.sl,.tc.sr{display:grid;grid-template-columns:var(--sw) 1fr}
 .tc.sr{grid-template-columns:1fr var(--sw)}
@@ -456,14 +456,14 @@ ${area("Referenties","extra.referenties",{ph:"Op aanvraag beschikbaar, of naam +
 </div>`,
 
 ()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt, of voeg hieronder je eigen format toe.</p>
-<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}
+<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span><div class="tplbtns"><button class="btn sm" data-pedit="${i+1}">Kleuren en indeling aanpassen</button></div></div>`).join("")}
 ${FORMATS.map(f=>`<div class="tpl ${S.tpl===f.id?"sel":""}" data-tpl="${f.id}"><div class="thumb">${renderCV(f.id)}</div><b>${esc(f.name)}</b><span>Eigen format</span><div class="tplbtns"><button class="btn sm" data-fedit="${f.id}">Aanpassen</button><button class="btn sm" data-fdel="${f.id}" style="color:#b42318">Verwijderen</button></div></div>`).join("")}</div>
 <div class="uploadbox"><b>Eigen format toevoegen</b>
 <p>Upload een voorbeeld-cv als foto (PNG/JPG), PDF of Word (.docx). De app haalt er kleuren, zijbalk, uitlijning en kopstijl uit (bij PDF en Word ook het lettertype). Daarna kun je alles nog bijstellen. Het cv gebruikt alleen jouw eigen gegevens: de inhoud van het voorbeeld wordt niet overgenomen.</p>
 <div class="row2"><input type="file" id="fmtfile" accept="image/*,.pdf,.docx"><button class="btn" id="fmtnew" type="button">Zonder upload beginnen</button></div>
 <div class="err" id="fmterr"></div></div>`,
 
-()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
+()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="fmtedit">Kleuren, lettertype en indeling aanpassen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
 <div class="hint no-print">Kies in het printvenster “Opslaan als PDF” als bestemming. Zet “Kop- en voetteksten” uit voor het mooiste resultaat.</div>
 ${orderPanel()}
 <div class="paper">${renderCV(S.tpl)}</div>`
@@ -471,9 +471,10 @@ ${orderPanel()}
 
 /* ---------- volgorde van onderdelen ---------- */
 const filled=k=>!!secData(k);
+function sideSet(){if(S.tpl===2)return SIDEKEYS;const f=getFormat(S.tpl);return f&&f.side!=="none"?f.sideKeys:[]}
 function orderRows(){
   const vis=ord().filter(filled);
-  return vis.map((k,i)=>`<div class="ordrow"><span>${esc(TITLES[k])}${SIDEKEYS.includes(k)&&(S.tpl===2||(getFormat(S.tpl)||{}).side&&getFormat(S.tpl).side!=="none")?' <small style="color:var(--mute)">(zijbalk)</small>':""}</span><button type="button" data-so="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button type="button" data-so="down" data-k="${k}" ${i===vis.length-1?"disabled":""}>↓</button></div>`).join("");
+  return vis.map((k,i)=>`<div class="ordrow"><span>${esc(TITLES[k])}${sideSet().includes(k)?' <small style="color:var(--mute)">(zijbalk)</small>':""}</span><button type="button" data-so="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button type="button" data-so="down" data-k="${k}" ${i===vis.length-1?"disabled":""}>↓</button></div>`).join("");
 }
 function orderPanel(){
   return `<details class="no-print ordpanel"><summary>Volgorde van onderdelen aanpassen</summary><p class="hint" style="margin:10px 0">Verplaats een onderdeel met de pijltjes. Het cv hieronder past meteen mee, ook in de Word-download. Bij een opmaak met zijbalk staan Vaardigheden, Talen, Rijbewijs en Hobby's in de zijbalk; de volgorde geldt dan binnen elk deel.</p><div id="ordlist">${orderRows()}</div>
@@ -510,7 +511,7 @@ const jobs=()=>sortE(S.jobs.filter(j=>j.functie||j.bedrijf)), edus=()=>sortE(S.e
 function renderCV(t){if(typeof t==="string"){const F=getFormat(t);if(F)return cvWrap(F);t=1}return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
 
 function ord(){const o=[].concat(S.order||[]).filter((k,i,a)=>DEFORDER.includes(k)&&a.indexOf(k)===i);return o.concat(DEFORDER.filter(k=>!o.includes(k)))}
-const ordMain=()=>ord().filter(k=>!SIDEKEYS.includes(k)), ordSide=()=>ord().filter(k=>SIDEKEYS.includes(k));
+const ordMain=(sk=SIDEKEYS)=>ord().filter(k=>!sk.includes(k)), ordSide=(sk=SIDEKEYS)=>ord().filter(k=>sk.includes(k));
 
 function cv1(){
   const sk=skillList(),ex=S.extra;
@@ -655,14 +656,16 @@ const FONTLIST=["Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Segoe UI","
 const TITLES={profiel:"Profiel",jobs:"Werkervaring",edu:"Opleidingen",skills:"Vaardigheden",talen:"Talen",cursussen:"Cursussen",rijbewijs:"Rijbewijs",hobbys:"Hobby's",referenties:"Referenties"};
 const DEFORDER=["profiel","jobs","edu","skills","talen","cursussen","rijbewijs","hobbys","referenties"];
 const SIDEKEYS=["skills","talen","rijbewijs","hobbys"];
+const SIDEOK=["profiel","skills","talen","cursussen","rijbewijs","hobbys","referenties"];
 const SERIFRE=/times|georgia|garamond|cambria|palatino|book|serif|minion/i;
 const lumH=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
-const defaultFormat=()=>({name:"Mijn format",font:"Calibri",acc:"#1f3a5f",side:"none",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round",fs:10.5,ns:26,order:DEFORDER.slice()});
+const defaultFormat=()=>({name:"Mijn format",font:"Calibri",acc:"#1f3a5f",side:"none",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round",fs:10.5,ns:26,txt:"#222222",sideKeys:SIDEKEYS.slice(),order:DEFORDER.slice()});
 function normF(f){
   const D=defaultFormat(),o=Object.assign({},D,f||{});
   const hexOk=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?String(v).toLowerCase():d;
   const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
-  o.acc=hexOk(o.acc,D.acc);o.sideBg=hexOk(o.sideBg,D.sideBg);
+  o.acc=hexOk(o.acc,D.acc);o.sideBg=hexOk(o.sideBg,D.sideBg);o.txt=hexOk(o.txt,D.txt);
+  o.sideKeys=[].concat(Array.isArray(o.sideKeys)?o.sideKeys:D.sideKeys).filter((k,i,a)=>SIDEOK.includes(k)&&a.indexOf(k)===i);
   o.font=String(o.font||D.font).replace(/[^\w \-]/g,"").slice(0,40)||D.font;
   o.side=["none","left","right"].includes(o.side)?o.side:"none";
   o.align=o.align==="center"?"center":"left";
@@ -699,7 +702,7 @@ function secData(key){
 const bul=a=>a.length?(a.length===1?`<p>${esc(a[0])}</p>`:`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`):"";
 function cvWrap(F){
   const hasSide=F.side!=="none";
-  const mainKeys=hasSide?ordMain():ord(), sideKeys=hasSide?ordSide():[];
+  const mainKeys=hasSide?ordMain(F.sideKeys):ord(), sideKeys=hasSide?ordSide(F.sideKeys):[];
   const sec=(k,side)=>{const m=secData(k);if(!m)return"";
     const b=m.kind==="text"?`<p>${esc(m.text)}</p>`
       :m.kind==="entries"?m.items.map(e=>`<div class="row"><div class="line"><b>${esc(e.title)}</b><span class="when">${esc(e.when)}</span></div>${e.sub?`<div class="muted">${esc(e.sub)}</div>`:""}${bul(e.bullets)}</div>`).join("")
@@ -712,7 +715,7 @@ function cvWrap(F){
   const main=`<div class="mainc">${head}${mainKeys.map(k=>sec(k,false)).join("")}</div>`;
   const cls=["cv","tc",hasSide?(F.side==="left"?"sl":"sr"):"s0",F.align==="center"?"ac":"","hd-"+F.head,F.caps?"caps":""].filter(Boolean).join(" ");
   const stack=`'${F.font}',${SERIFRE.test(F.font)?"Georgia,serif":"Arial,sans-serif"}`;
-  const vars=`--acc:${F.acc};--acctxt:${lumH(F.acc)>.6?"#222":"#fff"};--side:${F.sideBg};--sidetxt:${lumH(F.sideBg)>.6?"#222":"#fff"};--sw:${F.sw}%;--font:${stack};--fs:${F.fs}pt;--ns:${F.ns}pt`;
+  const vars=`--txt:${F.txt};--acc:${F.acc};--acctxt:${lumH(F.acc)>.6?"#222":"#fff"};--side:${F.sideBg};--sidetxt:${lumH(F.sideBg)>.6?"#222":"#fff"};--sw:${F.sw}%;--font:${stack};--fs:${F.fs}pt;--ns:${F.ns}pt`;
   return `<div class="${cls}" style="${vars}">${F.side==="right"?main+aside:aside+main}</div>`;
 }
 
@@ -847,6 +850,15 @@ async function handleFormatFile(file){
 
 /* ---------- eigen formats: editor ---------- */
 let ED=null;
+const PRESETS={
+  1:{name:"Klassiek (aangepast)",font:"Georgia",acc:"#222222",side:"none",align:"center",head:"line",caps:true,photo:"round"},
+  2:{name:"Modern (aangepast)",font:"Calibri",acc:"#1f3a5f",side:"left",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round"},
+  3:{name:"Minimalistisch (aangepast)",font:"Arial",acc:"#0f8b6d",side:"none",align:"left",head:"plain",caps:true,photo:"rounded"}};
+function editCurrent(){
+  const f=getFormat(S.tpl);
+  if(f)openEditor(JSON.parse(JSON.stringify(f)),"",f.id);
+  else openEditor(Object.assign(defaultFormat(),PRESETS[S.tpl]||PRESETS[1]),"",null);
+}
 function openEditor(F,ref,id){
   const info=F._info;ED={F:normF(F),ref,id,info};
   $("#edtitle").textContent=id?"Format aanpassen":"Nieuw format";
@@ -867,10 +879,12 @@ function edCtl(){
   <h3>Lettertype en kleur</h3>
   ${sel("font","Lettertype",fonts.map(f=>[f,f]))}
   ${col("acc","Accentkleur (naam, koppen)")}
+  ${col("txt","Tekstkleur")}
   ${rng("fs","Tekstgrootte",9,12,.5,"pt")}${rng("ns","Naamgrootte",18,40,1,"pt")}
   <h3>Indeling</h3>
   ${sel("side","Zijbalk",[["none","Geen zijbalk"],["left","Zijbalk links"],["right","Zijbalk rechts"]])}
   ${F.side!=="none"?col("sideBg","Kleur zijbalk")+rng("sw","Breedte zijbalk",24,42,1,"%"):""}
+  ${F.side!=="none"?`<div><label>Onderdelen in de zijbalk</label>${SIDEOK.map(k=>`<label class="check"><input type="checkbox" data-sk="${k}" ${F.sideKeys.includes(k)?"checked":""}> ${esc(TITLES[k])}</label>`).join("")}<small style="color:var(--mute)">Werkervaring en Opleidingen staan altijd in het hoofddeel. De volgorde pas je aan op het scherm "Jouw cv".</small></div>`:""}
   ${sel("align","Uitlijning naam",[["left","Links"],["center","Gecentreerd"]])}
   ${sel("head","Stijl van de koppen",[["line","Met lijn eronder"],["bar","Gekleurde balk"],["plain","Alleen tekst"]])}
   <div><label class="check"><input type="checkbox" data-ed="caps" ${F.caps?"checked":""}> Koppen in hoofdletters</label></div>
@@ -900,7 +914,7 @@ async function buildDocxCustom(F){
   const sideT=lumH(F.sideBg)>.6?"222222":"FFFFFF",accT=lumH(F.acc)>.6?"222222":"FFFFFF";
   const hasSide=F.side!=="none",TOT=11906,sideW=Math.round(TOT*F.sw/100),mainW=TOT-sideW,MAINW=hasSide?mainW-960:9638;
   const BS=d.BorderStyle.SINGLE,AL=F.align==="center"?d.AlignmentType.CENTER:d.AlignmentType.LEFT;
-  const run=(text,o={})=>new d.TextRun({text,font:F.font,size:fs,...o});
+  const run=(text,o={})=>new d.TextRun({text,font:F.font,size:fs,color:hx(F.txt),...o});
   const txt=(s,o={},po={})=>new d.Paragraph({children:[run(s,o)],spacing:{after:60},...po});
   const heading=(s,inSide)=>{
     const p={children:[run(F.caps?s.toUpperCase():s,{bold:true,size:fs+1,color:inSide?sideT:F.head==="bar"?accT:acc,characterSpacing:F.caps?30:0})],spacing:{before:240,after:100},keepNext:true};
@@ -920,7 +934,7 @@ async function buildDocxCustom(F){
   if(S.p.foto){const dim=await imgSize(S.p.foto);if(dim){const k=(hasSide?120:100)/Math.max(dim[0],dim[1]);
     const bin=atob(S.p.foto.split(",")[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     photo=new d.ImageRun({data:bytes,type:"jpg",transformation:{width:Math.round(dim[0]*k),height:Math.round(dim[1]*k)}})}}
-  const mainKeys=hasSide?ordMain():ord(),sideKeys=hasSide?ordSide():[];
+  const mainKeys=hasSide?ordMain(F.sideKeys):ord(),sideKeys=hasSide?ordSide(F.sideKeys):[];
   const cl=contacts().concat(birth()?["geb. "+birth()]:[]);
   const nameP=new d.Paragraph({children:[run(fullName(),{bold:true,size:ns,color:acc})],alignment:AL,spacing:{after:20}});
   const roleP=S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:fs+4,color:acc})],alignment:AL,spacing:{after:80}})]:[];
@@ -971,6 +985,8 @@ document.addEventListener("click",e=>{
   else if(t.dataset.go!==undefined&&+t.dataset.go!==step)go(+t.dataset.go);
   else if(t.dataset.add){const a=t.dataset.add;S[a].push(a==="jobs"?{functie:"",bedrijf:"",plaats:"",van:"",tot:"",nu:false,taken:""}:a==="edu"?{opleiding:"",school:"",plaats:"",van:"",tot:"",nu:false,toelichting:""}:{taal:"",niveau:"Goed"});save();render()}
   else if(t.dataset.rm){S[t.dataset.rm].splice(+t.dataset.i,1);save();render()}
+  else if(t.dataset.pedit){openEditor(Object.assign(defaultFormat(),PRESETS[t.dataset.pedit]),"",null)}
+  else if(t.id==="fmtedit")editCurrent();
   else if(t.dataset.fedit){const f=getFormat(t.dataset.fedit);if(f)openEditor(JSON.parse(JSON.stringify(f)),"",f.id)}
   else if(t.dataset.fdel){if(confirm("Dit format verwijderen?")){FORMATS=FORMATS.filter(f=>f.id!==t.dataset.fdel);if(S.tpl===t.dataset.fdel)S.tpl=1;saveFormats();save();render()}}
   else if(t.id==="fmtnew")openEditor(defaultFormat(),"",null);
@@ -996,6 +1012,7 @@ document.addEventListener("input",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  if(e.target.dataset.sk&&ED){const k=e.target.dataset.sk,a=ED.F.sideKeys;ED.F.sideKeys=e.target.checked?a.concat(k):a.filter(x=>x!==k);ED.F=Object.assign(normF(ED.F),{name:ED.F.name});$("#edpaper").innerHTML=cvWrap(ED.F);return}
   if(e.target.id==="sortsel"){S.sort=e.target.value;save();const pp=document.querySelector(".paper");if(pp)pp.innerHTML=renderCV(S.tpl);return}
   if(e.target.id==="fmtfile"&&e.target.files[0]){handleFormatFile(e.target.files[0]);e.target.value="";return}
   if(e.target.id!=="foto"||!e.target.files[0])return;
