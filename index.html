@@ -15,7 +15,7 @@ header.app span{color:var(--mute);font-size:14px}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
 .steps{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
 .steps div{flex:1;min-width:70px;font-size:12px;text-align:center;padding:8px 4px;border-radius:8px;background:#e8ecf5;color:var(--mute)}
-.steps div.on{background:var(--brand);color:#fff;font-weight:600}
+.steps div{cursor:pointer;transition:background .15s}.steps div:hover{background:#d5def8}.steps div.on{cursor:default;background:var(--brand);color:#fff;font-weight:600}
 .steps div.done{background:#cfdafc;color:var(--brand-d);cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
 .card h2{margin:0 0 4px;font-size:22px}
@@ -28,6 +28,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 input:focus,textarea:focus,select:focus{outline:2px solid #b9c8fb;border-color:var(--brand)}
 textarea{min-height:90px;resize:vertical}
 .item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:#fafbfd;position:relative}
+.item .mv{position:absolute;top:8px;right:96px;display:flex;gap:4px}.item .mv button{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:1px 8px}.item .mv button:disabled{opacity:.35;cursor:default}
 .item .rm{position:absolute;top:10px;right:10px;background:none;border:0;color:#b42318;cursor:pointer;font-size:13px}
 .check{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px}
 .check input{width:auto}
@@ -96,7 +97,7 @@ button.add{background:none;border:1.5px dashed var(--brand);color:var(--brand);p
 .t3 .chips span{background:#e6f6f1;color:#0b6b54;padding:2px 10px;border-radius:99px;font-size:9.5pt}
 
 /* ===== Eigen formats ===== */
-.tc{font-family:var(--font);font-size:var(--fs);color:#222}
+.tc{font-family:var(--font);font-size:var(--fs);color:var(--txt,#222)}
 .tc.s0 .mainc{padding:16mm 18mm}
 .tc.sl,.tc.sr{display:grid;grid-template-columns:var(--sw) 1fr}
 .tc.sr{grid-template-columns:1fr var(--sw)}
@@ -140,7 +141,7 @@ button.btn.sm{padding:5px 10px;font-size:13px}
 .edref{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;font-size:12px;color:#333}
 .edref img{max-height:200px;border:1px solid #999;background:#fff}
 .edpaper .cv{zoom:.7}
-.ordrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;font-size:13px;background:#fafbfd}
+.ordpanel{margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}.ordpanel summary{cursor:pointer;font-weight:600}.ordrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;font-size:13px;background:#fafbfd}
 .ordrow span{flex:1}.ordrow button{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:2px 8px}
 @media(max-width:800px){#edbody{flex-direction:column}.edctl{width:auto;max-height:45%;border-right:0;border-bottom:1px solid var(--line)}.edpaper .cv{zoom:.42}}
 
@@ -156,10 +157,71 @@ button.btn.sm{padding:5px 10px;font-size:13px}
   .t2 aside{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .t3 .chips span,.t3 .tl .row:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+header.app .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+header.app .who button{font-size:13px;padding:6px 10px}
+#savestat{min-width:90px;text-align:right}
+#savestat.bad{color:#b42318;font-weight:600}
+body.locked main,body.locked #editor{display:none}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+body.locked #login{display:flex}
+#login form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:360px}
+#login h2{margin:0 0 4px;font-size:20px}
+#login p{margin:0 0 18px;color:var(--mute);font-size:14px}
+#login .f{margin-bottom:14px}
+#login button{width:100%}
+#login .alt{margin:14px 0 0;text-align:center;font-size:13px}
+#login .alt a,#login .lnk{color:var(--accent,#2563eb);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit;width:auto}
+#login form[hidden],#login #adminbox[hidden]{display:none}
+#login #adminbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+#adminbox table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+#adminbox th,#adminbox td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#adminbox td button{width:auto;font-size:12px;padding:4px 8px;margin-right:4px}
+#adminbox .tmp{background:#eefbe7;border:1px solid #9bd37a;border-radius:8px;padding:10px;margin:10px 0;font-size:14px}
+#adminbox code{font-size:15px;font-weight:700;user-select:all}
+@media print{#login,header.app .who{display:none}}
+.warn{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#fff4e5;border:1px solid #f5c26b;color:#7a4b00;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+@media print{.warn{display:none}}
 </style>
 </head>
-<body>
-<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span></header>
+<body class="locked">
+<header class="app"><h1>📄 CV Maker</h1><span>Beantwoord de vragen, kies een opmaak en download je cv.</span><div class="who" id="who" hidden><span id="savestat"></span><span id="whoname"></span><button class="btn" id="chpw" type="button">Wachtwoord wijzigen</button><button class="btn" id="logout" type="button">Uitloggen</button></div></header>
+<div id="login">
+<form id="loginform">
+  <h2>Inloggen</h2><p>Log in om verder te werken aan je cv.</p>
+  <div class="f"><label for="lu">Gebruikersnaam</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" required></div>
+  <div class="f"><label for="lp">Wachtwoord</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="loginerr"></div>
+  <button class="btn primary" type="submit" id="loginbtn">Inloggen</button>
+  <p class="alt">Nog geen account? <a id="torg">Account maken</a></p>
+</form>
+<form id="regform" hidden>
+  <h2>Account maken</h2><p>Kies zelf een gebruikersnaam en wachtwoord. De uitnodigingscode krijg je van de beheerder.</p>
+  <div class="f"><label for="ru">Gebruikersnaam (3-30 tekens: letters, cijfers, . - _)</label><input id="ru" autocomplete="username" autocapitalize="none" required></div>
+  <div class="f"><label for="rp">Wachtwoord (minstens 10 tekens)</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="f"><label for="rp2">Wachtwoord nog een keer</label><input id="rp2" type="password" autocomplete="new-password" required></div>
+  <div class="f"><label for="rc">Uitnodigingscode</label><input id="rc" autocomplete="off" required></div>
+  <div class="err" id="regerr"></div>
+  <button class="btn primary" type="submit" id="regbtn">Account maken</button>
+  <p class="alt"><a id="tolog">Terug naar inloggen</a></p>
+</form>
+<form id="pwform" hidden>
+  <h2 id="pwtitle">Nieuw wachtwoord kiezen</h2><p id="pwtxt">Kies een eigen wachtwoord (minstens 10 tekens).</p>
+  <div class="f" id="pwoldf"><label for="po">Huidig wachtwoord</label><input id="po" type="password" autocomplete="current-password" required></div>
+  <div class="f"><label for="pn">Nieuw wachtwoord</label><input id="pn" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="f"><label for="pn2">Nieuw wachtwoord nog een keer</label><input id="pn2" type="password" autocomplete="new-password" required></div>
+  <div class="err" id="pwerr"></div>
+  <button class="btn primary" type="submit" id="pwbtn">Opslaan</button>
+  <p class="alt" id="pwcancelp"><a id="pwcancel">Annuleren</a></p>
+</form>
+<div id="adminbox" hidden>
+  <h2>Beheer</h2><p>Alle accounts. Wachtwoorden zijn versleuteld en voor niemand leesbaar; bij vergeten wachtwoord maak je een tijdelijk wachtwoord aan.</p>
+  <div id="admtmp"></div>
+  <div class="err" id="adminerr"></div>
+  <table><thead><tr><th>Gebruikersnaam</th><th>Aangemaakt</th><th></th></tr></thead><tbody id="admrows"></tbody></table>
+  <button class="btn" id="admout" type="button">Uitloggen</button>
+</div>
+</div>
 <main>
   <div class="steps" id="steps"></div>
   <div class="card" id="stage"></div>
@@ -178,9 +240,154 @@ const empty=()=>({
   extra:{rijbewijs:"",hobbys:"",referenties:"",cursussen:""},
   tpl:1
 });
-let S=load(), step=0;
-function load(){try{const d=JSON.parse(localStorage.getItem("cvdata"));if(d){return Object.assign(empty(),d)}}catch(e){}return empty()}
-function save(){try{localStorage.setItem("cvdata",JSON.stringify(S))}catch(e){}}
+let S=empty(), step=0;
+/* ---------- opslag op de server (per gebruiker) ---------- */
+let USER=null, dirty=false, saving=false, timer=null;
+function setStatus(t,bad){const e=$("#savestat");if(e){e.textContent=t;e.classList.toggle("bad",!!bad)}}
+function save(){dirty=true;setStatus("Wijzigingen…");clearTimeout(timer);timer=setTimeout(push,800)}
+async function push(){
+  clearTimeout(timer);
+  if(!USER||!dirty)return;
+  if(saving){timer=setTimeout(push,400);return}
+  saving=true;dirty=false;setStatus("Opslaan…");
+  try{
+    const r=await fetch("/api/data",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({cv:S,formats:FORMATS})});
+    if(r.status===401){dirty=true;showLogin("Je sessie is verlopen. Log opnieuw in; je wijzigingen worden dan alsnog bewaard.");return}
+    if(!r.ok)throw new Error(r.status);
+    if(!dirty)setStatus("Opgeslagen ✓");
+  }catch(e){dirty=true;setStatus("Opslaan mislukt, opnieuw proberen…",true);clearTimeout(timer);timer=setTimeout(push,5000)}
+  finally{saving=false}
+}
+function mode(m){
+  for(const [id,k] of [["#loginform","login"],["#regform","reg"],["#pwform","pw"],["#adminbox","admin"]])$(id).hidden=m!==k;
+}
+function showLogin(msg){document.body.classList.add("locked");mode("login");$("#loginerr").textContent=msg||"";$("#lp").value="";setTimeout(()=>($("#lu").value?$("#lp"):$("#lu")).focus(),0)}
+let PWFORCED=false;
+function showPw(forced,oud){
+  PWFORCED=forced;document.body.classList.add("locked");mode("pw");
+  $("#pwtitle").textContent=forced?"Kies een nieuw wachtwoord":"Wachtwoord wijzigen";
+  $("#pwtxt").textContent=forced?"Je wachtwoord is door de beheerder gereset. Kies nu een eigen wachtwoord (minstens 10 tekens).":"Kies een nieuw wachtwoord (minstens 10 tekens).";
+  $("#po").value=oud||"";$("#pwoldf").hidden=!!oud;$("#pwcancelp").hidden=forced;
+  $("#pn").value="";$("#pn2").value="";$("#pwerr").textContent="";
+  setTimeout(()=>(oud?$("#pn"):$("#po")).focus(),0);
+}
+async function loadData(){
+  let j;
+  try{
+    const r=await fetch("/api/data");
+    if(r.status===401){showLogin();return}
+    if(!r.ok)throw new Error(r.status);
+    j=await r.json();
+    if(j.beheer){await openAdmin();return}
+  }catch(e){showLogin("De server is niet bereikbaar. Probeer het later opnieuw.");return}
+  USER=j.gebruiker;dirty=false;
+  if(j.wijzigen){showPw(true,"");return}
+  if(j.data){S=Object.assign(empty(),j.data.cv);FORMATS=parseFormats(j.data.formats)}
+  else{S=empty();FORMATS=[];await migrateLocal()}
+  step=0;$("#whoname").textContent=USER;$("#who").hidden=false;setStatus("");
+  document.body.classList.remove("locked");render();
+}
+/* Gegevens uit eerdere versies (alleen in deze browser) eenmalig overnemen */
+async function migrateLocal(){
+  let cv=null,fm=null;
+  try{cv=JSON.parse(localStorage.getItem("cvdata"));fm=JSON.parse(localStorage.getItem("cvformats"))}catch(e){}
+  if(!cv&&!(Array.isArray(fm)&&fm.length))return;
+  if(!confirm("Er staan cv-gegevens in deze browser van vóór het inloggen. Wil je die overnemen in het account '"+USER+"'?"))return;
+  if(cv)S=Object.assign(empty(),cv);
+  FORMATS=parseFormats(fm);
+  dirty=true;await push();
+  if(!dirty){try{localStorage.removeItem("cvdata");localStorage.removeItem("cvformats")}catch(e){}}
+}
+async function authCall(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  return{ok:r.ok,j:await r.json().catch(()=>({}))};
+}
+async function afterAuth(j,pw){
+  if(j.beheer){await openAdmin();return}
+  if(j.wijzigen){USER=j.gebruiker;showPw(true,pw);return}
+  if(dirty&&USER===j.gebruiker){document.body.classList.remove("locked");push()}
+  else{USER=null;dirty=false;await loadData()}
+}
+async function doLogin(e){
+  e.preventDefault();
+  const b=$("#loginbtn");b.disabled=true;$("#loginerr").textContent="";
+  const pw=$("#lp").value;
+  try{
+    const{ok,j}=await authCall("/api/login",{gebruiker:$("#lu").value,wachtwoord:pw});
+    $("#lp").value="";
+    if(!ok)$("#loginerr").textContent=j.fout||"Inloggen mislukt.";
+    else await afterAuth(j,pw);
+  }catch(err){$("#loginerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+async function doRegister(e){
+  e.preventDefault();
+  $("#regerr").textContent="";
+  if($("#rp").value!==$("#rp2").value){$("#regerr").textContent="De twee wachtwoorden zijn niet gelijk.";return}
+  const b=$("#regbtn");b.disabled=true;
+  try{
+    const{ok,j}=await authCall("/api/registreer",{gebruiker:$("#ru").value,wachtwoord:$("#rp").value,code:$("#rc").value});
+    if(!ok)$("#regerr").textContent=j.fout||"Account maken mislukt.";
+    else{$("#rp").value=$("#rp2").value="";USER=null;dirty=false;await loadData()}
+  }catch(err){$("#regerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+async function doPw(e){
+  e.preventDefault();
+  $("#pwerr").textContent="";
+  if($("#pn").value!==$("#pn2").value){$("#pwerr").textContent="De twee wachtwoorden zijn niet gelijk.";return}
+  const b=$("#pwbtn");b.disabled=true;
+  try{
+    const{ok,j}=await authCall("/api/wachtwoord",{oud:$("#po").value,nieuw:$("#pn").value});
+    if(!ok)$("#pwerr").textContent=j.fout||"Wijzigen mislukt.";
+    else{$("#po").value=$("#pn").value=$("#pn2").value="";
+      if(PWFORCED){USER=null;dirty=false;await loadData()}else{document.body.classList.remove("locked");mode("login");alert("Wachtwoord gewijzigd.")}}
+  }catch(err){$("#pwerr").textContent="De server is niet bereikbaar."}
+  b.disabled=false;
+}
+/* ---------- beheer ---------- */
+async function openAdmin(){
+  document.body.classList.add("locked");mode("admin");$("#admtmp").innerHTML="";$("#adminerr").textContent="";
+  try{
+    const r=await fetch("/api/beheer/gebruikers");
+    if(!r.ok)throw new Error(r.status);
+    const{gebruikers}=await r.json();
+    $("#admrows").innerHTML=gebruikers.length?gebruikers.map(g=>`<tr><td>${esc(g.naam)}${g.wijzigen?" <small>(tijdelijk wachtwoord)</small>":""}</td><td>${g.aangemaakt?esc(new Date(g.aangemaakt).toLocaleDateString("nl-NL")):""}</td><td><button class="btn" data-reset="${esc(g.naam)}">Wachtwoord resetten</button><button class="btn" data-del="${esc(g.naam)}">Verwijderen</button></td></tr>`).join(""):'<tr><td colspan="3">Nog geen accounts.</td></tr>';
+  }catch(e){$("#adminerr").textContent="Laden mislukt."}
+}
+async function admAction(url,body){
+  const{ok,j}=await authCall(url,body);
+  if(!ok){$("#adminerr").textContent=j.fout||"Mislukt.";return null}
+  return j;
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.id==="torg"){mode("reg");$("#regerr").textContent="";$("#ru").focus()}
+  else if(t.id==="tolog"){mode("login")}
+  else if(t.id==="pwcancel"){document.body.classList.remove("locked");mode("login")}
+  else if(t.id==="chpw"){await push();showPw(false,"")}
+  else if(t.id==="admout"){try{await fetch("/api/logout",{method:"POST"})}catch(x){}showLogin()}
+  else if(t.dataset.reset){
+    const n=t.dataset.reset;if(!confirm("Wachtwoord van '"+n+"' resetten? Het oude wachtwoord werkt dan niet meer."))return;
+    const j=await admAction("/api/beheer/reset",{gebruiker:n});
+    if(j)$("#admtmp").innerHTML=`<div class="tmp">Tijdelijk wachtwoord voor <b>${esc(n)}</b>: <code>${esc(j.tijdelijk)}</code><br><small>Geef dit door aan de gebruiker. Die kiest bij het inloggen een eigen wachtwoord. Dit wordt maar één keer getoond.</small></div>`;
+    await openAdminRowsOnly();
+  }else if(t.dataset.del){
+    const n=t.dataset.del;if(!confirm("Account '"+n+"' verwijderen?"))return;
+    const ook=confirm("Ook de opgeslagen cv-gegevens van '"+n+"' wissen?\n\nOK = ja, alles wissen (kan niet ongedaan)\nAnnuleren = alleen het account verwijderen");
+    if(await admAction("/api/beheer/verwijder",{gebruiker:n,ookGegevens:ook}))await openAdminRowsOnly();
+  }
+});
+async function openAdminRowsOnly(){const t=$("#admtmp").innerHTML;await openAdmin();$("#admtmp").innerHTML=t}
+async function doLogout(){
+  await push();
+  if(dirty&&!confirm("Je laatste wijzigingen zijn nog niet opgeslagen. Toch uitloggen?"))return;
+  try{await fetch("/api/logout",{method:"POST"})}catch(e){}
+  USER=null;dirty=false;S=empty();FORMATS=[];$("#who").hidden=true;$("#lu").value="";showLogin();
+}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="loginform")doLogin(e);else if(id==="regform")doRegister(e);else if(id==="pwform")doPw(e)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push()});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);
 
@@ -215,7 +422,7 @@ ${inp("LinkedIn / website","p.linkedin",{full:1,hint:"(optioneel)",ph:"linkedin.
 <div class="grid">${area("Jouw profieltekst","profiel",{ph:"Schrijf hier je korte profiel…"})}</div>`,
 
 ()=>`<h2>Werkervaring</h2><p class="lead">Begin met je meest recente baan. Ook stages, bijbanen en vrijwilligerswerk tellen mee.</p>
-${S.jobs.map((j,i)=>`<div class="item"><button class="rm" data-rm="jobs" data-i="${i}">Verwijderen</button><div class="grid">
+${S.jobs.map((j,i)=>`<div class="item"><span class="mv"><button type="button" data-mv="up" data-l="jobs" data-i="${i}" title="Omhoog" ${i===0?"disabled":""}>↑</button><button type="button" data-mv="down" data-l="jobs" data-i="${i}" title="Omlaag" ${i===S.jobs.length-1?"disabled":""}>↓</button></span><button class="rm" data-rm="jobs" data-i="${i}">Verwijderen</button><div class="grid">
 ${listInp("jobs",i,"functie","Functie *")}${listInp("jobs",i,"bedrijf","Werkgever *")}
 ${listInp("jobs",i,"plaats","Plaats")}<div></div>
 ${listInp("jobs",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="jobs" data-i="${i}" data-k="tot" type="month" value="${esc(j.tot)}" ${j.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="jobs" data-i="${i}" data-k="nu" ${j.nu?"checked":""}> Ik werk hier nog</label></div>
@@ -224,7 +431,7 @@ ${listArea("jobs",i,"taken","Taken en resultaten",{hint:"(één per regel)",ph:"
 <button class="add" data-add="jobs">+ Werkervaring toevoegen</button>`,
 
 ()=>`<h2>Opleidingen</h2><p class="lead">Je opleidingen, meest recente eerst.</p>
-${S.edu.map((e,i)=>`<div class="item"><button class="rm" data-rm="edu" data-i="${i}">Verwijderen</button><div class="grid">
+${S.edu.map((e,i)=>`<div class="item"><span class="mv"><button type="button" data-mv="up" data-l="edu" data-i="${i}" title="Omhoog" ${i===0?"disabled":""}>↑</button><button type="button" data-mv="down" data-l="edu" data-i="${i}" title="Omlaag" ${i===S.edu.length-1?"disabled":""}>↓</button></span><button class="rm" data-rm="edu" data-i="${i}">Verwijderen</button><div class="grid">
 ${listInp("edu",i,"opleiding","Opleiding *",{ph:"bijv. HBO Bedrijfskunde"})}${listInp("edu",i,"school","School / instelling *")}
 ${listInp("edu",i,"plaats","Plaats")}<div></div>
 ${listInp("edu",i,"van","Van",{type:"month"})}<div><label>Tot</label><input data-list="edu" data-i="${i}" data-k="tot" type="month" value="${esc(e.tot)}" ${e.nu?"disabled":""}><label class="check"><input type="checkbox" data-list="edu" data-i="${i}" data-k="nu" ${e.nu?"checked":""}> Ik volg deze opleiding nog</label></div>
@@ -249,17 +456,40 @@ ${area("Referenties","extra.referenties",{ph:"Op aanvraag beschikbaar, of naam +
 </div>`,
 
 ()=>`<h2>Kies je opmaak</h2><p class="lead">Dit is een voorbeeld met jouw gegevens. Klik op de stijl die je het mooist vindt, of voeg hieronder je eigen format toe.</p>
-<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span></div>`).join("")}
+<div class="tpls">${[["Klassiek","Traditioneel, één kolom, serif-letters. Past bij formele sectoren."],["Modern","Gekleurde zijbalk met contactgegevens en vaardigheden."],["Minimalistisch","Luchtig met tijdlijn en groene accenten."]].map((t,i)=>`<div class="tpl ${S.tpl===i+1?"sel":""}" data-tpl="${i+1}"><div class="thumb">${renderCV(i+1)}</div><b>${t[0]}</b><span>${t[1]}</span><div class="tplbtns"><button class="btn sm" data-pedit="${i+1}">Kleuren en indeling aanpassen</button></div></div>`).join("")}
 ${FORMATS.map(f=>`<div class="tpl ${S.tpl===f.id?"sel":""}" data-tpl="${f.id}"><div class="thumb">${renderCV(f.id)}</div><b>${esc(f.name)}</b><span>Eigen format</span><div class="tplbtns"><button class="btn sm" data-fedit="${f.id}">Aanpassen</button><button class="btn sm" data-fdel="${f.id}" style="color:#b42318">Verwijderen</button></div></div>`).join("")}</div>
 <div class="uploadbox"><b>Eigen format toevoegen</b>
 <p>Upload een voorbeeld-cv als foto (PNG/JPG), PDF of Word (.docx). De app haalt er kleuren, zijbalk, uitlijning en kopstijl uit (bij PDF en Word ook het lettertype). Daarna kun je alles nog bijstellen. Het cv gebruikt alleen jouw eigen gegevens: de inhoud van het voorbeeld wordt niet overgenomen.</p>
 <div class="row2"><input type="file" id="fmtfile" accept="image/*,.pdf,.docx"><button class="btn" id="fmtnew" type="button">Zonder upload beginnen</button></div>
 <div class="err" id="fmterr"></div></div>`,
 
-()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
+()=>`<div class="result-bar no-print"><button class="btn primary" onclick="window.print()">⬇ Download als PDF / Print</button><button class="btn primary" id="dlword">⬇ Download als Word</button><button class="btn" id="chg">Andere opmaak kiezen</button><button class="btn" id="fmtedit">Kleuren, lettertype en indeling aanpassen</button><button class="btn" id="edit">Gegevens aanpassen</button><button class="btn" id="reset" style="margin-left:auto;color:#b42318">Alles wissen</button></div>
 <div class="hint no-print">Kies in het printvenster “Opslaan als PDF” als bestemming. Zet “Kop- en voetteksten” uit voor het mooiste resultaat.</div>
+${orderPanel()}
 <div class="paper">${renderCV(S.tpl)}</div>`
 ];
+
+/* ---------- volgorde van onderdelen ---------- */
+const filled=k=>!!secData(k);
+function sideSet(){if(S.tpl===2)return SIDEKEYS;const f=getFormat(S.tpl);return f&&f.side!=="none"?f.sideKeys:[]}
+function orderRows(){
+  const vis=ord().filter(filled);
+  return vis.map((k,i)=>`<div class="ordrow"><span>${esc(TITLES[k])}${sideSet().includes(k)?' <small style="color:var(--mute)">(zijbalk)</small>':""}</span><button type="button" data-so="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button type="button" data-so="down" data-k="${k}" ${i===vis.length-1?"disabled":""}>↓</button></div>`).join("");
+}
+function orderPanel(){
+  return `<details class="no-print ordpanel"><summary>Volgorde van onderdelen aanpassen</summary><p class="hint" style="margin:10px 0">Verplaats een onderdeel met de pijltjes. Het cv hieronder past meteen mee, ook in de Word-download. Bij een opmaak met zijbalk staan Vaardigheden, Talen, Rijbewijs en Hobby's in de zijbalk; de volgorde geldt dan binnen elk deel.</p><div id="ordlist">${orderRows()}</div>
+  <div style="margin-top:12px"><label for="sortsel" style="font-weight:600">Volgorde binnen Werkervaring en Opleidingen</label><select id="sortsel" style="margin-top:4px">${SORTS.map(o=>`<option value="${o[0]}" ${(S.sort||"eigen")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
+  <small style="color:var(--mute)">Sorteren gaat op de datums. Een lopende functie of opleiding ("tot heden") telt als de nieuwste. Kies "Zoals ik ze heb ingevoerd" om zelf de volgorde te bepalen met de pijltjes bij Werkervaring en Opleidingen.</small></div></details>`;
+}
+function moveSection(k,dir){
+  const o=ord(),vis=o.filter(filled),i=vis.indexOf(k),j=i+dir;
+  if(i<0||j<0||j>=vis.length)return;
+  const a=o.indexOf(k),b=o.indexOf(vis[j]);
+  o.splice(a,1);o.splice(b,0,k); // k neemt de plek van de buur in
+  S.order=o;save();
+  $("#ordlist").innerHTML=orderRows();
+  const pp=document.querySelector(".paper");if(pp)pp.innerHTML=renderCV(S.tpl);
+}
 
 /* ---------- CV renderers ---------- */
 function lines(t){return String(t||"").split(/\n+/).map(s=>s.trim()).filter(Boolean)}
@@ -269,54 +499,70 @@ function addr(){return [S.p.adres,[S.p.postcode,S.p.plaats].filter(Boolean).join
 function birth(){if(!S.p.geboorte)return"";const[y,m,d]=S.p.geboorte.split("-");return `${+d}-${+m}-${y}`}
 function jobBody(j){const t=lines(j.taken);if(!t.length)return"";return t.length===1?`<p>${esc(t[0])}</p>`:`<ul>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
 function contacts(){return [S.p.email,S.p.tel,addr(),S.p.linkedin].filter(Boolean)}
-const jobs=()=>S.jobs.filter(j=>j.functie||j.bedrijf), edus=()=>S.edu.filter(e=>e.opleiding||e.school);
+const SORTS=[["eigen","Zoals ik ze heb ingevoerd"],["nieuw","Nieuwste eerst (omgekeerd chronologisch)"],["oud","Oudste eerst (chronologisch)"]];
+function sortE(a){
+  const m=S.sort;if(m!=="nieuw"&&m!=="oud")return a;
+  const end=x=>x.nu?"9999-99":(x.tot||x.van||""),st=x=>x.van||"";
+  const cmp=(x,y)=>end(x)<end(y)?-1:end(x)>end(y)?1:st(x)<st(y)?-1:st(x)>st(y)?1:0;
+  return a.map((x,i)=>[x,i]).sort((p,q)=>(m==="nieuw"?-1:1)*cmp(p[0],q[0])||p[1]-q[1]).map(x=>x[0]);
+}
+const jobs=()=>sortE(S.jobs.filter(j=>j.functie||j.bedrijf)), edus=()=>sortE(S.edu.filter(e=>e.opleiding||e.school));
 
 function renderCV(t){if(typeof t==="string"){const F=getFormat(t);if(F)return cvWrap(F);t=1}return `<div class="cv t${t}">`+[null,cv1,cv2,cv3][t]()+`</div>`}
 
+function ord(){const o=[].concat(S.order||[]).filter((k,i,a)=>DEFORDER.includes(k)&&a.indexOf(k)===i);return o.concat(DEFORDER.filter(k=>!o.includes(k)))}
+const ordMain=(sk=SIDEKEYS)=>ord().filter(k=>!sk.includes(k)), ordSide=(sk=SIDEKEYS)=>ord().filter(k=>sk.includes(k));
+
 function cv1(){
   const sk=skillList(),ex=S.extra;
-  return `<div class="head">${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}<h1>${esc(fullName())}</h1>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}<div class="contact">${contacts().map(esc).join(" &nbsp;•&nbsp; ")}${birth()?` &nbsp;•&nbsp; geb. ${birth()}`:""}</div></div>
-  ${S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:""}
-  ${jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><div class="line"><span>${esc(j.functie)}</span><span>${period(j.van,j.tot,j.nu)}</span></div><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join(""):""}
-  ${edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><div class="line"><span>${esc(e.opleiding)}</span><span>${period(e.van,e.tot,e.nu)}</span></div><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):""}
-  ${sk.length?`<h2>Vaardigheden</h2><p>${sk.map(esc).join(" • ")}</p>`:""}
-  ${S.talen.filter(t=>t.taal).length?`<h2>Talen</h2><p>${S.talen.filter(t=>t.taal).map(t=>`${esc(t.taal)} (${esc(t.niveau||"")})`).join(" • ")}</p>`:""}
-  ${ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:""}
-  ${ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:""}
-  ${ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:""}
-  ${ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""}`;
+  const sec={
+    profiel:()=>S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:"",
+    jobs:()=>jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><div class="line"><span>${esc(j.functie)}</span><span>${period(j.van,j.tot,j.nu)}</span></div><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join(""):"",
+    edu:()=>edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><div class="line"><span>${esc(e.opleiding)}</span><span>${period(e.van,e.tot,e.nu)}</span></div><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):"",
+    skills:()=>sk.length?`<h2>Vaardigheden</h2><p>${sk.map(esc).join(" • ")}</p>`:"",
+    talen:()=>S.talen.filter(t=>t.taal).length?`<h2>Talen</h2><p>${S.talen.filter(t=>t.taal).map(t=>`${esc(t.taal)} (${esc(t.niveau||"")})`).join(" • ")}</p>`:"",
+    cursussen:()=>ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:"",
+    rijbewijs:()=>ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:"",
+    hobbys:()=>ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:"",
+    referenties:()=>ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""};
+  return `<div class="head">${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}<h1>${esc(fullName())}</h1>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}<div class="contact">${contacts().map(esc).join(" &nbsp;•&nbsp; ")}${birth()?` &nbsp;•&nbsp; geb. ${birth()}`:""}</div></div>`+ord().map(k=>sec[k]()).join("");
 }
 
 function cv2(){
   const sk=skillList(),ex=S.extra,tl=S.talen.filter(t=>t.taal);
+  const side={
+    skills:()=>sk.length?`<h2>Vaardigheden</h2><ul>${sk.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:"",
+    talen:()=>tl.length?`<h2>Talen</h2>${tl.map(t=>`<p>${esc(t.taal)}<br><span class="muted">${esc(t.niveau||"")}</span></p>`).join("")}`:"",
+    rijbewijs:()=>ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:"",
+    hobbys:()=>ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:""};
+  const main={
+    profiel:()=>S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:"",
+    jobs:()=>jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")} | ${period(j.van,j.tot,j.nu)}</div>${jobBody(j)}</div>`).join(""):"",
+    edu:()=>edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")} | ${period(e.van,e.tot,e.nu)}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):"",
+    cursussen:()=>ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:"",
+    referenties:()=>ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""};
   return `<aside>${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}
   <h2>Contact</h2>${contacts().map(c=>`<p>${esc(c)}</p>`).join("")}${birth()?`<p>Geboren: ${birth()}</p>`:""}
-  ${sk.length?`<h2>Vaardigheden</h2><ul>${sk.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
-  ${tl.length?`<h2>Talen</h2>${tl.map(t=>`<p>${esc(t.taal)}<br><span class="muted">${esc(t.niveau||"")}</span></p>`).join("")}`:""}
-  ${ex.rijbewijs?`<h2>Rijbewijs</h2><p>${esc(ex.rijbewijs)}</p>`:""}
-  ${ex.hobbys?`<h2>Hobby's</h2><p>${esc(ex.hobbys)}</p>`:""}</aside>
+  ${ordSide().map(k=>side[k]()).join("")}</aside>
   <section><div class="name">${esc(fullName())}</div>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}
-  ${S.profiel?`<h2>Profiel</h2><p>${esc(S.profiel)}</p>`:""}
-  ${jobs().length?`<h2>Werkervaring</h2>`+jobs().map(j=>`<div class="row"><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")} | ${period(j.van,j.tot,j.nu)}</div>${jobBody(j)}</div>`).join(""):""}
-  ${edus().length?`<h2>Opleidingen</h2>`+edus().map(e=>`<div class="row"><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")} | ${period(e.van,e.tot,e.nu)}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join(""):""}
-  ${ex.cursussen?`<h2>Cursussen</h2><p>${esc(ex.cursussen)}</p>`:""}
-  ${ex.referenties?`<h2>Referenties</h2><p>${esc(ex.referenties)}</p>`:""}</section>`;
+  ${ordMain().map(k=>main[k]()).join("")}</section>`;
 }
 
 function cv3(){
   const sk=skillList(),ex=S.extra,tl=S.talen.filter(t=>t.taal);
   const blk=(h,c)=>c?`<div class="blk"><h2>${h}</h2><div>${c}</div></div>`:"";
+  const sec={
+    profiel:()=>blk("Profiel",S.profiel?`<p>${esc(S.profiel)}</p>`:""),
+    jobs:()=>blk("Werkervaring",jobs().length?`<div class="tl">`+jobs().map(j=>`<div class="row"><div class="when">${period(j.van,j.tot,j.nu)}</div><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join("")+`</div>`:""),
+    edu:()=>blk("Opleidingen",edus().length?`<div class="tl">`+edus().map(e=>`<div class="row"><div class="when">${period(e.van,e.tot,e.nu)}</div><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join("")+`</div>`:""),
+    skills:()=>blk("Vaardigheden",sk.length?`<div class="chips">${sk.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""),
+    talen:()=>blk("Talen",tl.length?tl.map(t=>`<p>${esc(t.taal)} <span class="muted">– ${esc(t.niveau||"")}</span></p>`).join(""):""),
+    cursussen:()=>blk("Cursussen",ex.cursussen?`<p>${esc(ex.cursussen)}</p>`:""),
+    rijbewijs:()=>blk("Rijbewijs",ex.rijbewijs?`<p>${esc(ex.rijbewijs)}</p>`:""),
+    hobbys:()=>blk("Hobby's",ex.hobbys?`<p>${esc(ex.hobbys)}</p>`:""),
+    referenties:()=>blk("Referenties",ex.referenties?`<p>${esc(ex.referenties)}</p>`:"")};
   return `<div class="top">${S.p.foto?`<img class="photo" src="${S.p.foto}">`:""}<div><h1>${esc(S.p.voornaam)} <b>${esc(S.p.achternaam)}</b></h1>${S.p.functie?`<div class="role">${esc(S.p.functie)}</div>`:""}</div></div>
-  <div class="contact">${contacts().map(c=>`<span>${esc(c)}</span>`).join("")}${birth()?`<span>${birth()}</span>`:""}</div>
-  ${blk("Profiel",S.profiel?`<p>${esc(S.profiel)}</p>`:"")}
-  ${blk("Werkervaring",jobs().length?`<div class="tl">`+jobs().map(j=>`<div class="row"><div class="when">${period(j.van,j.tot,j.nu)}</div><h3>${esc(j.functie)}</h3><div class="muted">${[j.bedrijf,j.plaats].filter(Boolean).map(esc).join(", ")}</div>${jobBody(j)}</div>`).join("")+`</div>`:"")}
-  ${blk("Opleidingen",edus().length?`<div class="tl">`+edus().map(e=>`<div class="row"><div class="when">${period(e.van,e.tot,e.nu)}</div><h3>${esc(e.opleiding)}</h3><div class="muted">${[e.school,e.plaats].filter(Boolean).map(esc).join(", ")}</div>${e.toelichting?`<p>${esc(e.toelichting)}</p>`:""}</div>`).join("")+`</div>`:"")}
-  ${blk("Vaardigheden",sk.length?`<div class="chips">${sk.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:"")}
-  ${blk("Talen",tl.length?tl.map(t=>`<p>${esc(t.taal)} <span class="muted">– ${esc(t.niveau||"")}</span></p>`).join(""):"")}
-  ${blk("Cursussen",ex.cursussen?`<p>${esc(ex.cursussen)}</p>`:"")}
-  ${blk("Rijbewijs",ex.rijbewijs?`<p>${esc(ex.rijbewijs)}</p>`:"")}
-  ${blk("Hobby's",ex.hobbys?`<p>${esc(ex.hobbys)}</p>`:"")}
-  ${blk("Referenties",ex.referenties?`<p>${esc(ex.referenties)}</p>`:"")}`;
+  <div class="contact">${contacts().map(c=>`<span>${esc(c)}</span>`).join("")}${birth()?`<span>${birth()}</span>`:""}</div>`+ord().map(k=>sec[k]()).join("");
 }
 
 /* ---------- Word (.docx) export ---------- */
@@ -338,6 +584,10 @@ async function buildDocx(){
   const eduEl=()=>edus().length?[heading("Opleidingen"),...edus().flatMap(e=>entry(e.opleiding||e.school,[e.opleiding?e.school:"",e.plaats].filter(Boolean).join(", "),period(e.van,e.tot,e.nu),lines(e.toelichting)))]:[];
   const profEl=()=>S.profiel?[heading("Profiel"),txt(S.profiel)]:[];
   const simple=(h,s)=>s?[heading(h),txt(s)]:[];
+  const secEl=k=>({profiel:profEl,jobs:jobsEl,edu:eduEl,
+    skills:()=>sk.length?[heading("Vaardigheden"),txt(sk.join("  •  "))]:[],
+    talen:()=>tl.length?[heading("Talen"),...(t===3?tl.map(x=>txt(`${x.taal} – ${x.niveau||""}`)):[txt(tl.map(x=>`${x.taal} (${x.niveau||""})`).join("  •  "))])]:[],
+    cursussen:()=>simple("Cursussen",ex.cursussen),rijbewijs:()=>simple("Rijbewijs",ex.rijbewijs),hobbys:()=>simple("Hobby's",ex.hobbys),referenties:()=>simple("Referenties",ex.referenties)}[k]());
 
   // foto
   let photo=null;
@@ -355,34 +605,29 @@ async function buildDocx(){
       new d.Paragraph({children:[run(fullName(),{bold:true,size:52})],alignment:d.AlignmentType.CENTER,spacing:{after:20}}),
       ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{italics:true,size:24,color:"444444"})],alignment:d.AlignmentType.CENTER})]:[]),
       new d.Paragraph({children:[run(contactLine.join("  •  "),{size:19,color:"444444"})],alignment:d.AlignmentType.CENTER,spacing:{before:80,after:120},border:{bottom:{style:d.BorderStyle.SINGLE,size:12,color:"222222",space:6}}}),
-      ...profEl(),...jobsEl(),...eduEl(),
-      ...(sk.length?[heading("Vaardigheden"),txt(sk.join("  •  "))]:[]),
-      ...(tl.length?[heading("Talen"),txt(tl.map(x=>`${x.taal} (${x.niveau||""})`).join("  •  "))]:[]),
-      ...simple("Cursussen",ex.cursussen),...simple("Rijbewijs",ex.rijbewijs),...simple("Hobby's",ex.hobbys),...simple("Referenties",ex.referenties)];
+      ...ord().flatMap(secEl)];
   } else if(t===3){
     children=[
       ...(photo?[new d.Paragraph({children:[photo],spacing:{after:100}})]:[]),
       new d.Paragraph({children:[run(S.p.voornaam+" ",{size:60,color:"333333"}),run(S.p.achternaam,{size:60,bold:true,color:TH.acc})],spacing:{after:20}}),
       ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:25,color:TH.acc})]})]:[]),
       new d.Paragraph({children:[run(contactLine.join("   |   "),{size:19,color:"555555"})],spacing:{before:100,after:100},border:{bottom:{style:d.BorderStyle.SINGLE,size:6,color:"DDDDDD",space:6}}}),
-      ...profEl(),...jobsEl(),...eduEl(),
-      ...(sk.length?[heading("Vaardigheden"),txt(sk.join("  •  "))]:[]),
-      ...(tl.length?[heading("Talen"),...tl.map(x=>txt(`${x.taal} – ${x.niveau||""}`))]:[]),
-      ...simple("Cursussen",ex.cursussen),...simple("Rijbewijs",ex.rijbewijs),...simple("Hobby's",ex.hobbys),...simple("Referenties",ex.referenties)];
+      ...ord().flatMap(secEl)];
   } else {
     margin={top:0,bottom:0,left:0,right:0};
     const W="FFFFFF",sideHead=s=>heading(s,"9FC2EE","7F97BD"),sideTxt=s=>txt(s,{color:W,size:19});
     const side=[
       ...(photo?[new d.Paragraph({children:[photo],alignment:d.AlignmentType.CENTER,spacing:{after:160}})]:[]),
       sideHead("Contact"),...contactLine.map(sideTxt),
-      ...(sk.length?[sideHead("Vaardigheden"),...sk.map(s=>sideTxt("• "+s))]:[]),
-      ...(tl.length?[sideHead("Talen"),...tl.map(x=>new d.Paragraph({children:[run(x.taal,{color:W,size:19}),run("  "+(x.niveau||""),{color:"C4D4EA",size:17})],spacing:{after:60}}))]:[]),
-      ...(ex.rijbewijs?[sideHead("Rijbewijs"),sideTxt(ex.rijbewijs)]:[]),
-      ...(ex.hobbys?[sideHead("Hobby's"),sideTxt(ex.hobbys)]:[])];
+      ...ordSide().flatMap(k=>({
+        skills:()=>sk.length?[sideHead("Vaardigheden"),...sk.map(s=>sideTxt("• "+s))]:[],
+        talen:()=>tl.length?[sideHead("Talen"),...tl.map(x=>new d.Paragraph({children:[run(x.taal,{color:W,size:19}),run("  "+(x.niveau||""),{color:"C4D4EA",size:17})],spacing:{after:60}}))]:[],
+        rijbewijs:()=>ex.rijbewijs?[sideHead("Rijbewijs"),sideTxt(ex.rijbewijs)]:[],
+        hobbys:()=>ex.hobbys?[sideHead("Hobby's"),sideTxt(ex.hobbys)]:[]}[k]()))];
     const main=[
       new d.Paragraph({children:[run(fullName(),{bold:true,size:54,color:TH.acc})],spacing:{after:20}}),
       ...(S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:26,color:TH.sub})],spacing:{after:80}})]:[]),
-      ...profEl(),...jobsEl(),...eduEl(),...simple("Cursussen",ex.cursussen),...simple("Referenties",ex.referenties)];
+      ...ordMain().flatMap(secEl)];
     const bd={top:NONE,bottom:NONE,left:NONE,right:NONE};
     const table=new d.Table({width:{size:11906,type:d.WidthType.DXA},columnWidths:[3400,8506],
       borders:{...bd,insideHorizontal:NONE,insideVertical:NONE},
@@ -411,14 +656,16 @@ const FONTLIST=["Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Segoe UI","
 const TITLES={profiel:"Profiel",jobs:"Werkervaring",edu:"Opleidingen",skills:"Vaardigheden",talen:"Talen",cursussen:"Cursussen",rijbewijs:"Rijbewijs",hobbys:"Hobby's",referenties:"Referenties"};
 const DEFORDER=["profiel","jobs","edu","skills","talen","cursussen","rijbewijs","hobbys","referenties"];
 const SIDEKEYS=["skills","talen","rijbewijs","hobbys"];
+const SIDEOK=["profiel","skills","talen","cursussen","rijbewijs","hobbys","referenties"];
 const SERIFRE=/times|georgia|garamond|cambria|palatino|book|serif|minion/i;
 const lumH=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
-const defaultFormat=()=>({name:"Mijn format",font:"Calibri",acc:"#1f3a5f",side:"none",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round",fs:10.5,ns:26,order:DEFORDER.slice()});
+const defaultFormat=()=>({name:"Mijn format",font:"Calibri",acc:"#1f3a5f",side:"none",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round",fs:10.5,ns:26,txt:"#222222",sideKeys:SIDEKEYS.slice(),order:DEFORDER.slice()});
 function normF(f){
   const D=defaultFormat(),o=Object.assign({},D,f||{});
   const hexOk=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?String(v).toLowerCase():d;
   const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
-  o.acc=hexOk(o.acc,D.acc);o.sideBg=hexOk(o.sideBg,D.sideBg);
+  o.acc=hexOk(o.acc,D.acc);o.sideBg=hexOk(o.sideBg,D.sideBg);o.txt=hexOk(o.txt,D.txt);
+  o.sideKeys=[].concat(Array.isArray(o.sideKeys)?o.sideKeys:D.sideKeys).filter((k,i,a)=>SIDEOK.includes(k)&&a.indexOf(k)===i);
   o.font=String(o.font||D.font).replace(/[^\w \-]/g,"").slice(0,40)||D.font;
   o.side=["none","left","right"].includes(o.side)?o.side:"none";
   o.align=o.align==="center"?"center":"left";
@@ -431,9 +678,9 @@ function normF(f){
   delete o._info;
   return o;
 }
-let FORMATS=loadFormats();
-function loadFormats(){try{const a=JSON.parse(localStorage.getItem("cvformats"));if(Array.isArray(a))return a.filter(x=>x&&typeof x.id==="string").map(x=>Object.assign(normF(x),{id:x.id}))}catch(e){}return[]}
-function saveFormats(){try{localStorage.setItem("cvformats",JSON.stringify(FORMATS))}catch(e){alert("Het format opslaan is mislukt (browseropslag vol of geblokkeerd).")}}
+let FORMATS=[];
+function parseFormats(a){return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string").map(x=>Object.assign(normF(x),{id:x.id})):[]}
+function saveFormats(){save()}
 const getFormat=id=>FORMATS.find(f=>f.id===id);
 
 /* ---------- eigen formats: inhoud + HTML ---------- */
@@ -455,7 +702,7 @@ function secData(key){
 const bul=a=>a.length?(a.length===1?`<p>${esc(a[0])}</p>`:`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`):"";
 function cvWrap(F){
   const hasSide=F.side!=="none";
-  const mainKeys=hasSide?F.order.filter(k=>!SIDEKEYS.includes(k)):F.order, sideKeys=hasSide?F.order.filter(k=>SIDEKEYS.includes(k)):[];
+  const mainKeys=hasSide?ordMain(F.sideKeys):ord(), sideKeys=hasSide?ordSide(F.sideKeys):[];
   const sec=(k,side)=>{const m=secData(k);if(!m)return"";
     const b=m.kind==="text"?`<p>${esc(m.text)}</p>`
       :m.kind==="entries"?m.items.map(e=>`<div class="row"><div class="line"><b>${esc(e.title)}</b><span class="when">${esc(e.when)}</span></div>${e.sub?`<div class="muted">${esc(e.sub)}</div>`:""}${bul(e.bullets)}</div>`).join("")
@@ -468,7 +715,7 @@ function cvWrap(F){
   const main=`<div class="mainc">${head}${mainKeys.map(k=>sec(k,false)).join("")}</div>`;
   const cls=["cv","tc",hasSide?(F.side==="left"?"sl":"sr"):"s0",F.align==="center"?"ac":"","hd-"+F.head,F.caps?"caps":""].filter(Boolean).join(" ");
   const stack=`'${F.font}',${SERIFRE.test(F.font)?"Georgia,serif":"Arial,sans-serif"}`;
-  const vars=`--acc:${F.acc};--acctxt:${lumH(F.acc)>.6?"#222":"#fff"};--side:${F.sideBg};--sidetxt:${lumH(F.sideBg)>.6?"#222":"#fff"};--sw:${F.sw}%;--font:${stack};--fs:${F.fs}pt;--ns:${F.ns}pt`;
+  const vars=`--txt:${F.txt};--acc:${F.acc};--acctxt:${lumH(F.acc)>.6?"#222":"#fff"};--side:${F.sideBg};--sidetxt:${lumH(F.sideBg)>.6?"#222":"#fff"};--sw:${F.sw}%;--font:${stack};--fs:${F.fs}pt;--ns:${F.ns}pt`;
   return `<div class="${cls}" style="${vars}">${F.side==="right"?main+aside:aside+main}</div>`;
 }
 
@@ -603,6 +850,15 @@ async function handleFormatFile(file){
 
 /* ---------- eigen formats: editor ---------- */
 let ED=null;
+const PRESETS={
+  1:{name:"Klassiek (aangepast)",font:"Georgia",acc:"#222222",side:"none",align:"center",head:"line",caps:true,photo:"round"},
+  2:{name:"Modern (aangepast)",font:"Calibri",acc:"#1f3a5f",side:"left",sideBg:"#1f3a5f",sw:32,align:"left",head:"line",caps:true,photo:"round"},
+  3:{name:"Minimalistisch (aangepast)",font:"Arial",acc:"#0f8b6d",side:"none",align:"left",head:"plain",caps:true,photo:"rounded"}};
+function editCurrent(){
+  const f=getFormat(S.tpl);
+  if(f)openEditor(JSON.parse(JSON.stringify(f)),"",f.id);
+  else openEditor(Object.assign(defaultFormat(),PRESETS[S.tpl]||PRESETS[1]),"",null);
+}
 function openEditor(F,ref,id){
   const info=F._info;ED={F:normF(F),ref,id,info};
   $("#edtitle").textContent=id?"Format aanpassen":"Nieuw format";
@@ -623,17 +879,18 @@ function edCtl(){
   <h3>Lettertype en kleur</h3>
   ${sel("font","Lettertype",fonts.map(f=>[f,f]))}
   ${col("acc","Accentkleur (naam, koppen)")}
+  ${col("txt","Tekstkleur")}
   ${rng("fs","Tekstgrootte",9,12,.5,"pt")}${rng("ns","Naamgrootte",18,40,1,"pt")}
   <h3>Indeling</h3>
   ${sel("side","Zijbalk",[["none","Geen zijbalk"],["left","Zijbalk links"],["right","Zijbalk rechts"]])}
   ${F.side!=="none"?col("sideBg","Kleur zijbalk")+rng("sw","Breedte zijbalk",24,42,1,"%"):""}
+  ${F.side!=="none"?`<div><label>Onderdelen in de zijbalk</label>${SIDEOK.map(k=>`<label class="check"><input type="checkbox" data-sk="${k}" ${F.sideKeys.includes(k)?"checked":""}> ${esc(TITLES[k])}</label>`).join("")}<small style="color:var(--mute)">Werkervaring en Opleidingen staan altijd in het hoofddeel. De volgorde pas je aan op het scherm "Jouw cv".</small></div>`:""}
   ${sel("align","Uitlijning naam",[["left","Links"],["center","Gecentreerd"]])}
   ${sel("head","Stijl van de koppen",[["line","Met lijn eronder"],["bar","Gekleurde balk"],["plain","Alleen tekst"]])}
   <div><label class="check"><input type="checkbox" data-ed="caps" ${F.caps?"checked":""}> Koppen in hoofdletters</label></div>
   ${sel("photo","Vorm pasfoto",[["round","Rond"],["rounded","Afgeronde hoeken"],["square","Vierkant"]])}
   <h3>Volgorde van onderdelen</h3>
-  ${F.side!=="none"?`<p style="font-size:12px;color:var(--mute);margin:0 0 8px">Vaardigheden, Talen, Rijbewijs en Hobby's staan in de zijbalk; de volgorde geldt binnen elk deel.</p>`:""}
-  ${F.order.map((k,i)=>`<div class="ordrow" style="margin-bottom:5px"><span>${esc(TITLES[k])}</span><button data-eo="up" data-k="${k}" ${i===0?"disabled":""}>↑</button><button data-eo="down" data-k="${k}" ${i===F.order.length-1?"disabled":""}>↓</button></div>`).join("")}`;
+  <p style="font-size:12px;color:var(--mute);margin:0">De volgorde pas je aan op het laatste scherm "Jouw cv". Die geldt voor alle opmaken.</p>`;
 }
 function edInput(t){
   const k=t.dataset.ed;if(!ED)return;
@@ -657,7 +914,7 @@ async function buildDocxCustom(F){
   const sideT=lumH(F.sideBg)>.6?"222222":"FFFFFF",accT=lumH(F.acc)>.6?"222222":"FFFFFF";
   const hasSide=F.side!=="none",TOT=11906,sideW=Math.round(TOT*F.sw/100),mainW=TOT-sideW,MAINW=hasSide?mainW-960:9638;
   const BS=d.BorderStyle.SINGLE,AL=F.align==="center"?d.AlignmentType.CENTER:d.AlignmentType.LEFT;
-  const run=(text,o={})=>new d.TextRun({text,font:F.font,size:fs,...o});
+  const run=(text,o={})=>new d.TextRun({text,font:F.font,size:fs,color:hx(F.txt),...o});
   const txt=(s,o={},po={})=>new d.Paragraph({children:[run(s,o)],spacing:{after:60},...po});
   const heading=(s,inSide)=>{
     const p={children:[run(F.caps?s.toUpperCase():s,{bold:true,size:fs+1,color:inSide?sideT:F.head==="bar"?accT:acc,characterSpacing:F.caps?30:0})],spacing:{before:240,after:100},keepNext:true};
@@ -677,7 +934,7 @@ async function buildDocxCustom(F){
   if(S.p.foto){const dim=await imgSize(S.p.foto);if(dim){const k=(hasSide?120:100)/Math.max(dim[0],dim[1]);
     const bin=atob(S.p.foto.split(",")[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     photo=new d.ImageRun({data:bytes,type:"jpg",transformation:{width:Math.round(dim[0]*k),height:Math.round(dim[1]*k)}})}}
-  const mainKeys=hasSide?F.order.filter(k=>!SIDEKEYS.includes(k)):F.order,sideKeys=hasSide?F.order.filter(k=>SIDEKEYS.includes(k)):[];
+  const mainKeys=hasSide?ordMain(F.sideKeys):ord(),sideKeys=hasSide?ordSide(F.sideKeys):[];
   const cl=contacts().concat(birth()?["geb. "+birth()]:[]);
   const nameP=new d.Paragraph({children:[run(fullName(),{bold:true,size:ns,color:acc})],alignment:AL,spacing:{after:20}});
   const roleP=S.p.functie?[new d.Paragraph({children:[run(S.p.functie,{size:fs+4,color:acc})],alignment:AL,spacing:{after:80}})]:[];
@@ -709,28 +966,34 @@ async function buildDocxCustom(F){
 function render(){
   $("#steps").innerHTML=STEPS.map((s,i)=>`<div class="${i===step?"on":i<step?"done":""}" data-go="${i}">${i+1}. ${s}</div>`).join("");
   const last=step===STEPS.length-1;
-  $("#stage").innerHTML=views[step]()+(last?"":`<div class="err" id="err"></div><div class="nav"><button class="btn" id="prev" ${step===0?"disabled style='visibility:hidden'":""}>← Vorige</button><button class="btn primary" id="next">${step===STEPS.length-2?"Maak mijn cv →":"Volgende →"}</button></div>`);
+  $("#stage").innerHTML=(last&&validatePersonalia()?`<div class="warn"><span>⚠ ${validatePersonalia()} Je cv is nog niet compleet.</span><button class="btn" data-go="0">Naar Personalia</button></div>`:"")+views[step]()+(last?"":`<div class="err" id="err"></div><div class="nav"><button class="btn" id="prev" ${step===0?"disabled style='visibility:hidden'":""}>← Vorige</button><button class="btn primary" id="next">${step===STEPS.length-2?"Maak mijn cv →":"Volgende →"}</button></div>`);
   window.scrollTo(0,0);
 }
-function validate(){
-  if(step===0){if(!S.p.voornaam.trim()||!S.p.achternaam.trim())return"Vul je voor- en achternaam in.";if(!/^\S+@\S+\.\S+$/.test(S.p.email))return"Vul een geldig e-mailadres in."}
+function validatePersonalia(){
+  if(!S.p.voornaam.trim()||!S.p.achternaam.trim())return"Vul je voor- en achternaam in.";
+  if(!/^\S+@\S+\.\S+$/.test(S.p.email))return"Vul een geldig e-mailadres in.";
   return"";
 }
+function validate(){return step===0?validatePersonalia():""}
 function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));render()}
 
 document.addEventListener("click",e=>{
   const t=e.target;
-  if(t.id==="next"){const m=validate();if(m){$("#err").textContent=m;return}go(step+1)}
+  if(t.id==="logout")doLogout();
+  else if(t.id==="next"){const m=validate();if(m){$("#err").textContent=m;return}go(step+1)}
   else if(t.id==="prev")go(step-1);
-  else if(t.dataset.go!==undefined&&+t.dataset.go<step)go(+t.dataset.go);
+  else if(t.dataset.go!==undefined&&+t.dataset.go!==step)go(+t.dataset.go);
   else if(t.dataset.add){const a=t.dataset.add;S[a].push(a==="jobs"?{functie:"",bedrijf:"",plaats:"",van:"",tot:"",nu:false,taken:""}:a==="edu"?{opleiding:"",school:"",plaats:"",van:"",tot:"",nu:false,toelichting:""}:{taal:"",niveau:"Goed"});save();render()}
   else if(t.dataset.rm){S[t.dataset.rm].splice(+t.dataset.i,1);save();render()}
+  else if(t.dataset.pedit){openEditor(Object.assign(defaultFormat(),PRESETS[t.dataset.pedit]),"",null)}
+  else if(t.id==="fmtedit")editCurrent();
   else if(t.dataset.fedit){const f=getFormat(t.dataset.fedit);if(f)openEditor(JSON.parse(JSON.stringify(f)),"",f.id)}
   else if(t.dataset.fdel){if(confirm("Dit format verwijderen?")){FORMATS=FORMATS.filter(f=>f.id!==t.dataset.fdel);if(S.tpl===t.dataset.fdel)S.tpl=1;saveFormats();save();render()}}
   else if(t.id==="fmtnew")openEditor(defaultFormat(),"",null);
   else if(t.id==="edsave"&&ED)edSave();
   else if(t.id==="edcancel")closeEditor();
-  else if(t.dataset.eo&&ED){const o=ED.F.order,i=o.indexOf(t.dataset.k),j=i+(t.dataset.eo==="up"?-1:1);if(i>=0&&j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];$("#edctl").innerHTML=edCtl();$("#edpaper").innerHTML=cvWrap(ED.F)}}
+  else if(t.dataset.mv){const a=S[t.dataset.l],i=+t.dataset.i,j=i+(t.dataset.mv==="up"?-1:1);if(a&&j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];S.sort="eigen";save();render()}}
+  else if(t.dataset.so){moveSection(t.dataset.k,t.dataset.so==="up"?-1:1)}
   else if(t.closest("[data-tpl]")){const v=t.closest("[data-tpl]").dataset.tpl;S.tpl=/^\d+$/.test(v)?+v:v;save();render()}
   else if(t.id==="fotoDel"){S.p.foto="";save();render()}
   else if(t.id==="dlword")downloadWord();
@@ -749,6 +1012,8 @@ document.addEventListener("input",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  if(e.target.dataset.sk&&ED){const k=e.target.dataset.sk,a=ED.F.sideKeys;ED.F.sideKeys=e.target.checked?a.concat(k):a.filter(x=>x!==k);ED.F=Object.assign(normF(ED.F),{name:ED.F.name});$("#edpaper").innerHTML=cvWrap(ED.F);return}
+  if(e.target.id==="sortsel"){S.sort=e.target.value;save();const pp=document.querySelector(".paper");if(pp)pp.innerHTML=renderCV(S.tpl);return}
   if(e.target.id==="fmtfile"&&e.target.files[0]){handleFormatFile(e.target.files[0]);e.target.value="";return}
   if(e.target.id!=="foto"||!e.target.files[0])return;
   const r=new FileReader();
@@ -758,7 +1023,7 @@ document.addEventListener("change",e=>{
     S.p.foto=c.toDataURL("image/jpeg",.85);save();render()};img.src=r.result};
   r.readAsDataURL(e.target.files[0]);
 });
-render();
+loadData();
 </script>
 </body>
 </html>
